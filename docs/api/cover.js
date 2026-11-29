@@ -32,6 +32,12 @@ module.exports = async function handler(request, response) {
   } catch (error) {
     console.error('cover', error && error.stack ? error.stack : error);
     response.setHeader('Cache-Control', 'no-store');
+    if (request.query.debug) {
+      response.status(500).setHeader('Content-Type', 'text/plain; charset=utf-8');
+      response.send(String(error && error.stack ? error.stack : error));
+      return;
+    }
+
     response.setHeader('X-Cover-Error', String(error && error.message).slice(0, 200).replace(/[^\x20-\x7e]/g, ' '));
     response.redirect(302, 'https://globalbot.site/assets/og.png');
   } finally {
