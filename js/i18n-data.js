@@ -2378,5 +2378,101 @@ window.I18N_DATA = {
 "No Stoat, os comandos começam com o prefixo g. e as variáveis vêm logo depois do nome. Os painéis do config e do automod funcionam por reação, e o atualizar não existe por lá.": [
 "On Stoat, commands start with the g. prefix and the variables come right after the name. The config and automod panels work through reactions, and refresh does not exist there.",
 "En Stoat, los comandos empiezan con el prefijo g. y las variables van justo después del nombre. Los paneles de config y automod funcionan por reacciones, y actualizar no existe allí."
+],
+"Atualizações": [
+"Updates",
+"Actualizaciones"
+],
+"Atualizações · Global": [
+"Updates · Global",
+"Actualizaciones · Global"
+],
+"Atualização · Global": [
+"Update · Global",
+"Actualización · Global"
+],
+"Últimas": [
+"Latest",
+"Últimas"
+],
+"atualizações": [
+"updates",
+"actualizaciones"
+],
+"Novidades, melhorias e correções do bot, do painel e do site, em um só lugar.": [
+"News, improvements and fixes for the bot, the dashboard and the site, all in one place.",
+"Novedades, mejoras y correcciones del bot, del panel y del sitio, en un solo lugar."
+],
+"Ver todas as atualizações": [
+"See all updates",
+"Ver todas las actualizaciones"
+],
+"Todas as atualizações": [
+"All updates",
+"Todas las actualizaciones"
+],
+"Outras atualizações": [
+"More updates",
+"Otras actualizaciones"
+],
+"Anterior": [
+"Previous",
+"Anterior"
+],
+"Próxima": [
+"Next",
+"Siguiente"
+],
+"Ainda não há atualizações publicadas.": [
+"No updates have been published yet.",
+"Aún no hay actualizaciones publicadas."
+],
+"Não foi possível carregar as atualizações agora.": [
+"Couldn't load the updates right now.",
+"No se pudieron cargar las actualizaciones ahora."
+],
+"Atualização não encontrada.": [
+"Update not found.",
+"Actualización no encontrada."
+],
+"Novidade": [
+"News",
+"Novedad"
+],
+"Melhoria": [
+"Improvement",
+"Mejora"
+],
+"Correção": [
+"Fix",
+"Corrección"
+],
+"Plataformas": [
+"Platforms",
+"Plataformas"
+],
+"Site": [
+"Site",
+"Sitio"
+],
+"Segurança": [
+"Security",
+"Seguridad"
+],
+"Manutenção": [
+"Maintenance",
+"Mantenimiento"
+],
+"Aviso": [
+"Notice",
+"Aviso"
+],
+"Últimas <em>atualizações</em>": [
+"Latest <em>updates</em>",
+"Últimas <em>actualizaciones</em>"
+],
+"O que há de <em>novo</em> no Global": [
+"What's <em>new</em> in Global",
+"Qué hay de <em>nuevo</em> en Global"
 ]
 };

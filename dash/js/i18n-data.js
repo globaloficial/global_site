@@ -2346,5 +2346,249 @@ window.I18N_DATA = {
 "Remove o nome do servidor e o “Ver perfil” das mensagens que chegam aqui, deixando cada mensagem mais limpa.": [
 "Removes the server name and “View profile” from messages arriving here, keeping each message cleaner.",
 "Quita el nombre del servidor y “Ver perfil” de los mensajes que llegan aquí, dejando cada mensaje más limpio."
+],
+"Atualizações": [
+"Updates",
+"Actualizaciones"
+],
+"Atualizações · Global": [
+"Updates · Global",
+"Actualizaciones · Global"
+],
+"Atualização · Global": [
+"Update · Global",
+"Actualización · Global"
+],
+"Últimas": [
+"Latest",
+"Últimas"
+],
+"atualizações": [
+"updates",
+"actualizaciones"
+],
+"Novidades, melhorias e correções do bot, do painel e do site, em um só lugar.": [
+"News, improvements and fixes for the bot, the dashboard and the site, all in one place.",
+"Novedades, mejoras y correcciones del bot, del panel y del sitio, en un solo lugar."
+],
+"Ver todas as atualizações": [
+"See all updates",
+"Ver todas las actualizaciones"
+],
+"Todas as atualizações": [
+"All updates",
+"Todas las actualizaciones"
+],
+"Outras atualizações": [
+"More updates",
+"Otras actualizaciones"
+],
+"Anterior": [
+"Previous",
+"Anterior"
+],
+"Próxima": [
+"Next",
+"Siguiente"
+],
+"Ainda não há atualizações publicadas.": [
+"No updates have been published yet.",
+"Aún no hay actualizaciones publicadas."
+],
+"Não foi possível carregar as atualizações agora.": [
+"Couldn't load the updates right now.",
+"No se pudieron cargar las actualizaciones ahora."
+],
+"Atualização não encontrada.": [
+"Update not found.",
+"Actualización no encontrada."
+],
+"Novidade": [
+"News",
+"Novedad"
+],
+"Melhoria": [
+"Improvement",
+"Mejora"
+],
+"Correção": [
+"Fix",
+"Corrección"
+],
+"Plataformas": [
+"Platforms",
+"Plataformas"
+],
+"Site": [
+"Site",
+"Sitio"
+],
+"Segurança": [
+"Security",
+"Seguridad"
+],
+"Manutenção": [
+"Maintenance",
+"Mantenimiento"
+],
+"Aviso": [
+"Notice",
+"Aviso"
+],
+"Crie e edite os posts que aparecem em docs.globalbot.site/updates.": [
+"Create and edit the posts shown at docs.globalbot.site/updates.",
+"Crea y edita las publicaciones que aparecen en docs.globalbot.site/updates."
+],
+"Título da atualização": [
+"Update title",
+"Título de la actualización"
+],
+"Título": [
+"Title",
+"Título"
+],
+"Descrição": [
+"Description",
+"Descripción"
+],
+"Uma frase curta que resume a atualização": [
+"A short sentence that sums up the update",
+"Una frase corta que resume la actualización"
+],
+"Conteúdo completo (opcional). Aceita ## título, - lista, **negrito**, `código` e [texto](https://link).": [
+"Full content (optional). Supports ## heading, - list, **bold**, `code` and [text](https://link).",
+"Contenido completo (opcional). Admite ## título, - lista, **negrita**, `código` y [texto](https://link)."
+],
+"Conteúdo": [
+"Content",
+"Contenido"
+],
+"Tag": [
+"Tag",
+"Etiqueta"
+],
+"Data da atualização": [
+"Update date",
+"Fecha de la actualización"
+],
+"Imagem de capa": [
+"Cover image",
+"Imagen de portada"
+],
+"Enviar imagem": [
+"Upload image",
+"Subir imagen"
+],
+"Remover imagem": [
+"Remove image",
+"Quitar imagen"
+],
+"Sem imagem: o site cria uma capa automática com título, descrição, tag e número do post.": [
+"No image: the site builds a cover automatically with the title, description, tag and post number.",
+"Sin imagen: el sitio crea una portada automática con título, descripción, etiqueta y número de la publicación."
+],
+"Use 1200 × 630 px, em PNG, JPG ou WebP. A imagem é reduzida automaticamente.": [
+"Use 1200 × 630 px, in PNG, JPG or WebP. The image is resized automatically.",
+"Usa 1200 × 630 px, en PNG, JPG o WebP. La imagen se reduce automáticamente."
+],
+"Não foi possível ler essa imagem.": [
+"Couldn't read this image.",
+"No se pudo leer esta imagen."
+],
+"Publicado": [
+"Published",
+"Publicado"
+],
+"Desligue para guardar como rascunho, sem aparecer no site.": [
+"Turn off to keep it as a draft, hidden from the site.",
+"Desactívalo para guardarlo como borrador, sin que aparezca en el sitio."
+],
+"Salvar alterações": [
+"Save changes",
+"Guardar cambios"
+],
+"Publicar": [
+"Publish",
+"Publicar"
+],
+"Cancelar edição": [
+"Cancel editing",
+"Cancelar edición"
+],
+"Nova atualização": [
+"New update",
+"Nueva actualización"
+],
+"Título, descrição, tag, data e imagem de capa. O conteúdo é opcional.": [
+"Title, description, tag, date and cover image. Content is optional.",
+"Título, descripción, etiqueta, fecha e imagen de portada. El contenido es opcional."
+],
+"Atualização salva": [
+"Update saved",
+"Actualización guardada"
+],
+"Atualização publicada": [
+"Update published",
+"Actualización publicada"
+],
+"Atualização excluída": [
+"Update deleted",
+"Actualización eliminada"
+],
+"Rascunho": [
+"Draft",
+"Borrador"
+],
+"Ver": [
+"View",
+"Ver"
+],
+"Editar": [
+"Edit",
+"Editar"
+],
+"Excluir": [
+"Delete",
+"Eliminar"
+],
+"Posts": [
+"Posts",
+"Publicaciones"
+],
+"Nenhuma atualização ainda": [
+"No updates yet",
+"Aún no hay actualizaciones"
+],
+"Publique a primeira usando o formulário acima.": [
+"Publish the first one using the form above.",
+"Publica la primera con el formulario de arriba."
+],
+"Você não tem permissão para publicar atualizações.": [
+"You don't have permission to publish updates.",
+"No tienes permiso para publicar actualizaciones."
+],
+"Atualizações — Painel do Global": [
+"Updates — Global Dashboard",
+"Actualizaciones — Panel de Global"
+],
+"Últimas <em>atualizações</em>": [
+"Latest <em>updates</em>",
+"Últimas <em>actualizaciones</em>"
+],
+"O que há de <em>novo</em> no Global": [
+"What's <em>new</em> in Global",
+"Qué hay de <em>nuevo</em> en Global"
+],
+"{} no total.": [
+"{} in total.",
+"{} en total."
+],
+"Editar atualização #{}": [
+"Edit update #{}",
+"Editar actualización #{}"
+],
+"Excluir a atualização #{}? Essa ação não pode ser desfeita.": [
+"Delete update #{}? This can't be undone.",
+"¿Eliminar la actualización #{}? Esta acción no se puede deshacer."
 ]
 };

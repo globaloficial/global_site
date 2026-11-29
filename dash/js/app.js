@@ -22,6 +22,7 @@ function parseRoute() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
 
   if (parts[0] === "s" && parts[1] && parts[2]) return { type: "server", plataforma: parts[1], id: parts[2], section: parts[3] || "" };
+  if (parts[0] === "atualizacoes") return { type: "updates" };
   if (parts[0] === "equipe") return { type: "team", section: parts[1] || "servidores" };
   return { type: "servers" };
 }
@@ -53,6 +54,13 @@ function renderSide(route) {
     nav.append(
       el("p", { class: "nav__label" }, "Equipe"),
       ...TEAM_SECTIONS.map((item) => navLink(`#/equipe/${item.id}`, item.icon, item.label, route.type === "team" && route.section === item.id))
+    );
+  }
+
+  if (user.atualizacoes) {
+    nav.append(
+      el("p", { class: "nav__label" }, "Conteúdo"),
+      navLink("#/atualizacoes", "ri-megaphone-line", "Atualizações", route.type === "updates")
     );
   }
 
@@ -117,6 +125,15 @@ async function renderRoute() {
   }
 
   renderSide(route);
+
+  if (route.type === "updates") {
+    if (!Session.user.atualizacoes) {
+      mount(view, emptyState("ri-lock-line", "Área restrita", "Você não tem permissão para publicar atualizações."));
+      return;
+    }
+    document.title = "Atualizações — Painel do Global";
+    return pageUpdates(view, token);
+  }
 
   if (route.type === "team") {
     if (!Session.user.equipe) {
