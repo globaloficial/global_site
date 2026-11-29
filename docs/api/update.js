@@ -35,7 +35,7 @@ export default async function handler(request) {
   if (item) {
     const title = `${item.titulo} · Global`;
     const description = `Confira as mudanças e atualizações do post número ${number}`;
-    const image = item.imagem || `${url.origin}/api/cover?n=${number}&v=2&i=${item.imagemVersao || 0}`;
+    const image = item.imagem || `${url.origin}/api/cover?n=${number}&v=3&i=${item.imagemVersao || 0}`;
     const page = `${url.origin}/updates/${number}`;
 
     html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`);

@@ -3,5 +3,12 @@
   "rewrites": [
     { "source": "/politicas", "destination": "/privacidade" },
     { "source": "/updates/:n", "destination": "/api/update?n=:n" }
-  ]
+  ],
+  "functions": {
+    "api/cover.js": {
+      "memory": 1536,
+      "maxDuration": 30,
+      "includeFiles": "node_modules/@sparticuz/chromium/**"
+    }
+  }
 }
