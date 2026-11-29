@@ -34,7 +34,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;pad
 .nav.scrolled{top:10px;background:rgba(10,10,13,.85)}
 .brand{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;margin-right:8px;transition:transform .5s var(--ease)}
 .brand:hover{transform:rotate(-14deg) scale(1.1)}
-.brand img{width:100%;height:100%}
+.brand img{width:100%;height:100%;transform:scale(1.42)}
 .nav-links{position:relative;display:flex;align-items:center}
 .nav-links a{position:relative;z-index:1;padding:8px 14px;font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap;transition:color .25s ease}
 .nav-links a:hover,.nav-links a.active{color:var(--ink)}

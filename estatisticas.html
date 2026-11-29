@@ -139,6 +139,21 @@
 (function () {
   var box = document.getElementById('more');
   var btn = document.getElementById('more-btn');
+
+  var barLinks = document.querySelectorAll('.nav-links a');
+  var menuLinks = box ? box.querySelectorAll('.more-menu a') : [];
+  function syncMenu() {
+    var shown = [];
+    var visible = barLinks.length && barLinks[0].offsetParent !== null;
+    Array.prototype.forEach.call(barLinks, function (a) { shown.push(a.textContent.trim()); });
+    Array.prototype.forEach.call(menuLinks, function (a) {
+      var label = a.textContent.trim();
+      a.style.display = visible && shown.indexOf(label) !== -1 ? 'none' : '';
+    });
+  }
+  syncMenu();
+  window.addEventListener('resize', syncMenu);
+  document.addEventListener('i18n:change', syncMenu);
   if (!box || !btn) return;
   function set(open) { box.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); }
   btn.addEventListener('click', function (e) { e.stopPropagation(); set(!box.classList.contains('open')); });

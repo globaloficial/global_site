@@ -56,7 +56,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;pad
 .nav.scrolled{top:10px;background:rgba(10,10,13,.85)}
 .brand{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;margin-right:8px;transition:transform .5s var(--ease)}
 .brand:hover{transform:rotate(-14deg) scale(1.1)}
-.brand img{width:100%;height:100%}
+.brand img{width:100%;height:100%;transform:scale(1.42)}
 .nav-links{position:relative;display:flex;align-items:center}
 .nav-links a{position:relative;z-index:1;padding:8px 14px;font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap;transition:color .25s ease}
 .nav-links a:hover,.nav-links a.active{color:var(--ink)}
@@ -669,6 +669,21 @@ h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-sp
 (function () {
   var box = document.getElementById('more');
   var btn = document.getElementById('more-btn');
+
+  var barLinks = document.querySelectorAll('.nav-links a');
+  var menuLinks = box ? box.querySelectorAll('.more-menu a') : [];
+  function syncMenu() {
+    var shown = [];
+    var visible = barLinks.length && barLinks[0].offsetParent !== null;
+    Array.prototype.forEach.call(barLinks, function (a) { shown.push(a.textContent.trim()); });
+    Array.prototype.forEach.call(menuLinks, function (a) {
+      var label = a.textContent.trim();
+      a.style.display = visible && shown.indexOf(label) !== -1 ? 'none' : '';
+    });
+  }
+  syncMenu();
+  window.addEventListener('resize', syncMenu);
+  document.addEventListener('i18n:change', syncMenu);
   if (!box || !btn) return;
   function set(open) { box.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); }
   btn.addEventListener('click', function (e) { e.stopPropagation(); set(!box.classList.contains('open')); });
