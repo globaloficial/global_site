@@ -21,8 +21,8 @@ module.exports = async function handler(request, response) {
     });
 
     const page = await browser.newPage();
-    await page.goto(`https://${host}/cover-render?n=${number}`, { waitUntil: 'networkidle0', timeout: 20000 });
-    await page.waitForSelector('body[data-ready="1"]', { timeout: 10000 });
+    await page.goto(`https://${host}/cover-render?n=${number}`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.waitForSelector('body[data-ready="1"]', { timeout: 12000 });
 
     const image = await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width: 1200, height: 630 } });
 
@@ -30,8 +30,11 @@ module.exports = async function handler(request, response) {
     response.setHeader('Cache-Control', 'public, s-maxage=31536000, stale-while-revalidate=86400');
     response.status(200).send(image);
   } catch (error) {
-    response.status(500).end();
+    console.error('cover', error && error.stack ? error.stack : error);
+    response.setHeader('Cache-Control', 'no-store');
+    response.setHeader('X-Cover-Error', String(error && error.message).slice(0, 200).replace(/[^\x20-\x7e]/g, ' '));
+    response.redirect(302, `/api/cover-lite?n=${number}`);
   } finally {
-    if (browser) await browser.close();
+    if (browser) await browser.close().catch(() => {});
   }
 };

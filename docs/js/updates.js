@@ -170,7 +170,7 @@
       grid.replaceChildren();
       if (!data.atualizacoes.length) { empty.hidden = false; return; }
 
-      data.atualizacoes.slice().sort(function (a, b) { return a.numero - b.numero; }).forEach(function (item, index) { grid.appendChild(card(item, data, index)); });
+      data.atualizacoes.slice().sort(function (a, b) { return b.numero - a.numero; }).forEach(function (item, index) { grid.appendChild(card(item, data, index)); });
 
       var used = data.tags.filter(function (tag) {
         return data.atualizacoes.some(function (item) { return item.tag === tag.id; });
