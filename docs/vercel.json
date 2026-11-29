@@ -2,6 +2,6 @@
   "cleanUrls": true,
   "rewrites": [
     { "source": "/politicas", "destination": "/privacidade" },
-    { "source": "/updates/:n", "destination": "/update" }
+    { "source": "/updates/:n", "destination": "/api/update?n=:n" }
   ]
 }

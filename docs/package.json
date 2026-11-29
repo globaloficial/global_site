@@ -1,0 +1,7 @@
+{
+  "name": "global-docs",
+  "private": true,
+  "dependencies": {
+    "@vercel/og": "0.6.8"
+  }
+}
