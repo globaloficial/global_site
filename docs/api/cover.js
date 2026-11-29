@@ -33,7 +33,7 @@ module.exports = async function handler(request, response) {
     console.error('cover', error && error.stack ? error.stack : error);
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Cover-Error', String(error && error.message).slice(0, 200).replace(/[^\x20-\x7e]/g, ' '));
-    response.redirect(302, `/api/cover-lite?n=${number}`);
+    response.redirect(302, 'https://globalbot.site/assets/og.png');
   } finally {
     if (browser) await browser.close().catch(() => {});
   }
