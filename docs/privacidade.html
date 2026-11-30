@@ -37,6 +37,7 @@
 .more-menu a svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 @media (max-width:980px){.more-menu{right:auto;left:-8px;transform-origin:top left}}
 </style>
+<link rel="stylesheet" href="css/footer.css">
 </head>
 <body>
 <div class="ambient"></div>
@@ -199,27 +200,34 @@
   </section>
 </main>
 
-<footer class="footer">
+<footer class="footer foot2">
   <div class="foot">
     <div class="foot-brand">
       <div class="logo-row"><img class="mark" src="assets/icon.svg" alt="" width="32" height="32"><img class="word" src="assets/wordmark.svg" alt="Global" width="43" height="26"></div>
-      <h4>Comece agora</h4>
-      <p>Copie o comando, cole no canal que vai receber o chat global e pronto.</p>
+      <p class="foot-tag">Conecte sua comunidade ao mundo todo.</p>
+      <p>Um chat global entre servidores, com pontes, painel e moderação. Grátis e de código aberto.</p>
       <form class="copy" id="copy-form">
         <input id="copy-input" type="text" value="g.conectar" readonly aria-label="Comando para conectar">
         <button class="btn btn-primary" type="submit" id="copy-btn">Copiar</button>
       </form>
     </div>
-    <div class="foot-col"><h5>Links</h5><a href="https://fluxer.gg/hDYAW1OU">Servidor de Suporte</a><a href="https://github.com/Global-APP/global">GitHub</a><a href="https://fluxerlist.com/bots/global">FluxerList</a></div>
-    <div class="foot-col"><h5>Informações</h5><a href="https://support.globalbot.site">Suporte</a><a href="https://docs.globalbot.site/updates">Atualizações</a><a href="https://globalbot.site/comandos">Comandos</a><a href="https://globalbot.site/estatisticas">Estatísticas</a><a href="https://globalbot.site/parceiros">Parceiros</a><a href="https://docs.globalbot.site">Docs</a><a href="https://globalbot.site/privacidade">Privacidade</a></div>
+    <nav class="foot-col" aria-label="Produto"><h5>01 / Produto</h5><a href="https://globalbot.site/">Início</a><a href="https://globalbot.site/comandos">Comandos</a><a href="https://globalbot.site/estatisticas">Estatísticas</a><a href="https://globalbot.site/parceiros">Parceiros</a><a href="https://docs.globalbot.site/updates">Atualizações</a></nav>
+    <nav class="foot-col" aria-label="Referência"><h5>02 / Referência</h5><a href="https://docs.globalbot.site">Docs</a><a href="https://support.globalbot.site">Suporte</a><a href="https://dash.globalbot.site">Painel</a></nav>
+    <nav class="foot-col" aria-label="Comunidade"><h5>03 / Comunidade</h5><a href="https://fluxer.gg/hDYAW1OU">Servidor de Suporte</a><a href="https://github.com/Global-APP/global">GitHub</a><a href="https://fluxerlist.com/bots/global">FluxerList</a><a href="https://github.com/inovidablelabs">Inovidable Labs</a></nav>
+    <nav class="foot-col" aria-label="Legal"><h5>04 / Legal</h5><a href="https://globalbot.site/privacidade">Privacidade</a></nav>
   </div>
-  <div class="foot-bottom"><span>© <span id="year">2026</span> Global</span><span>Criado por <a href="https://github.com/Global-APP/global">xMqR</a> · Apoiado financeiramente por Joao.</span></div>
+  <div class="foot-mark" aria-hidden="true"><span>Global</span></div>
+  <div class="foot-bottom">
+    <p class="foot-line"><span>Global, um serviço da</span> <a href="https://github.com/inovidablelabs" target="_blank" rel="noopener noreferrer">Inovidable</a><i>·</i><span>Criado por</span> <a href="https://github.com/xMqRs" target="_blank" rel="noopener noreferrer">xMqR</a><i>·</i><span>Um projeto brasileiro</span></p>
+    <p class="foot-sub"><span>Operado pela Inovidable Labs</span><i>·</i><span>Todos os direitos reservados</span><span id="year" hidden>2026</span></p>
+  </div>
 </footer>
 
 
 <button class="top" id="top" type="button" aria-label="Voltar ao topo"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="js/i18n-data.js" defer></script>
+<script src="js/footer-i18n.js" defer></script>
 <script src="js/i18n.js" defer></script>
 <script src="js/add-modal.js" defer></script>
 <script src="js/core.js" defer></script>

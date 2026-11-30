@@ -1,0 +1,17 @@
+.footer.foot2{position:relative;overflow:hidden;background:#08080a;border-top:1px solid var(--line)}
+.foot2 .foot{max-width:var(--wrap);margin:0 auto;padding:64px 24px 0;display:grid;grid-template-columns:1.6fr repeat(4,minmax(0,1fr));gap:40px 32px}
+.foot2 .foot-brand p{margin-top:14px;max-width:34ch;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.foot2 .foot-brand .foot-tag{color:var(--ink);font-weight:600}
+.foot2 .foot-brand .copy{margin-top:22px;max-width:320px}
+.foot2 .foot-col h5{margin-bottom:18px;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#6c7083}
+.foot2 .foot-col a{display:block;width:fit-content;padding:5px 0;font-size:13.5px;color:var(--muted)}
+.foot2 .foot-mark{max-width:var(--wrap);margin:56px auto 0;padding:0 24px;height:.62em;overflow:hidden;font-size:clamp(120px,24vw,320px);font-weight:800;letter-spacing:-.055em;line-height:.9;text-align:center;white-space:nowrap;pointer-events:none;user-select:none}
+.foot2 .foot-mark span{display:inline-block;background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.012) 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.foot2 .foot-bottom{max-width:var(--wrap);margin:0 auto;padding:24px 24px 34px;display:flex;flex-direction:column;align-items:center;gap:8px;border-top:1px solid var(--line);text-align:center;font-size:12.5px;color:var(--muted)}
+.foot2 .foot-bottom p{margin:0}
+.foot2 .foot-bottom a{color:var(--ink);text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px;transition:text-decoration-color .25s ease}
+.foot2 .foot-bottom a:hover{text-decoration-color:var(--ink)}
+.foot2 .foot-bottom i{margin:0 7px;font-style:normal;opacity:.6}
+.foot2 .foot-sub{font-size:11.5px;opacity:.7}
+@media (max-width:980px){.foot2 .foot{grid-template-columns:repeat(2,minmax(0,1fr))}.foot2 .foot-brand{grid-column:1/-1}.foot2 .foot-mark{margin-top:40px}}
+@media (max-width:640px){.foot2 .foot{padding-inline:20px}.foot2 .foot-bottom{padding:22px 20px 78px}}
