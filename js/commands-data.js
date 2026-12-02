@@ -118,6 +118,16 @@ const COMMAND_GROUPS = [
         ]
       },
       {
+        name: "enquete",
+        aliases: ["poll"],
+        description: "Cria uma enquete e envia para todos os servidores conectados ao Global (ou só para a ponte, se usada em uma ponte). O Global faz 4 perguntas no chat: o título, se aceita mais de uma opção, de 2 a 5 opções e quando termina, de 1 minuto a 7 dias. Durante as perguntas só as suas respostas são lidas e elas não vão para o chat global. No Fluxer e no Stoat vote reagindo nas letras, no Discord clique nos botões. Reaja ou clique em 👥 para ver quem votou, uma vez por minuto. Quando o tempo acaba, o Global envia o resultado com as opções mais votadas. Cada pessoa pode ter uma enquete por vez. No Discord, funciona só escrito, não como /.",
+        variables: [],
+        examples: [
+          { args: "", note: "O Global pergunta o título, se aceita mais de uma opção, as opções e a duração." },
+          { args: "", note: "Escreva cancelar em qualquer pergunta para sair. Opções em lista ou separadas por vírgula. Duração: 10 minutos, 1 hora ou 1 dia." }
+        ]
+      },
+      {
         name: "perfil",
         aliases: ["profile"],
         description: "Mostra o card de perfil, com as suas badges. Há um intervalo de 5 segundos entre usos.",
