@@ -21,7 +21,7 @@ function mount(target, ...nodes) {
 
 const icon = (name) => el("i", { class: name, "aria-hidden": "true" });
 
-const PLATFORM_LABEL = { fluxer: "Fluxer", discord: "Discord" };
+const PLATFORM_LABEL = { fluxer: "Fluxer", discord: "Discord", stoat: "Stoat" };
 
 const dateFormat = { format: (value) => new Intl.DateTimeFormat(document.documentElement.lang || "pt-BR", { dateStyle: "short", timeStyle: "short" }).format(value) };
 
