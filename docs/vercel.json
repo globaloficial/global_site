@@ -1,14 +1,10 @@
 {
   "cleanUrls": true,
-  "rewrites": [
-    { "source": "/politicas", "destination": "/privacidade" },
-    { "source": "/updates/:n", "destination": "/api/update?n=:n" }
+  "redirects": [
+    { "source": "/updates", "destination": "https://globalbot.site/blog", "permanent": true },
+    { "source": "/updates/:n", "destination": "https://globalbot.site/blog/:n", "permanent": true }
   ],
-  "functions": {
-    "api/cover.js": {
-      "memory": 1536,
-      "maxDuration": 30,
-      "includeFiles": "node_modules/@sparticuz/chromium/**"
-    }
-  }
+  "rewrites": [
+    { "source": "/politicas", "destination": "/privacidade" }
+  ]
 }

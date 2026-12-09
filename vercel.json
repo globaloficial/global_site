@@ -1,3 +1,13 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/blog/:n", "destination": "/api/blog?n=:n" }
+  ],
+  "functions": {
+    "api/cover.js": {
+      "memory": 1536,
+      "maxDuration": 30,
+      "includeFiles": "node_modules/@sparticuz/chromium/**"
+    }
+  }
 }

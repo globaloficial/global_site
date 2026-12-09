@@ -606,7 +606,7 @@ function loadImageFile(file) {
 }
 
 async function pageUpdates(view, token) {
-  const head = pageHead("Atualizações", "Crie e edite os posts que aparecem em docs.globalbot.site/updates.");
+  const head = pageHead("Atualizações", "Crie e edite os posts que aparecem em globalbot.site/blog.");
 
   mount(view, head, el("p", { class: "muted" }, "Carregando…"));
 
@@ -730,7 +730,7 @@ async function pageUpdates(view, token) {
   };
 
   const row = (item) => {
-    const open = item.publicado ? el("a", { class: "btn btn--line btn--small", href: `https://docs.globalbot.site/updates/${item.numero}`, target: "_blank", rel: "noopener noreferrer" }, icon("ri-external-link-line"), "Ver") : null;
+    const open = item.publicado ? el("a", { class: "btn btn--line btn--small", href: `https://globalbot.site/blog/${item.numero}`, target: "_blank", rel: "noopener noreferrer" }, icon("ri-external-link-line"), "Ver") : null;
     const edit = el("button", { class: "btn btn--line btn--small", type: "button", onclick: () => startEdit(item) }, icon("ri-edit-line"), "Editar");
     const remove = el("button", { class: "btn btn--line btn--small", type: "button" }, icon("ri-delete-bin-line"), "Excluir");
 

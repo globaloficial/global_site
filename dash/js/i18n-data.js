@@ -2435,9 +2435,9 @@ window.I18N_DATA = {
 "Notice",
 "Aviso"
 ],
-"Crie e edite os posts que aparecem em docs.globalbot.site/updates.": [
-"Create and edit the posts shown at docs.globalbot.site/updates.",
-"Crea y edita las publicaciones que aparecen en docs.globalbot.site/updates."
+"Crie e edite os posts que aparecem em globalbot.site/blog.": [
+"Create and edit the posts shown at globalbot.site/blog.",
+"Crea y edita las publicaciones que aparecen en globalbot.site/blog."
 ],
 "Título da atualização": [
 "Update title",

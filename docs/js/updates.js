@@ -78,7 +78,7 @@
 
   function card(item, data, index) {
     var link = el('a', 'upd-card');
-    link.href = '/updates/' + item.numero;
+    link.href = 'https://globalbot.site/blog/' + item.numero;
     link.dataset.tag = item.tag;
     link.setAttribute('data-reveal', 'up');
     link.style.setProperty('--d', (index % 2) * 90 + 'ms');
@@ -240,14 +240,14 @@
       nav.setAttribute('aria-label', 'Outras atualizações');
       if (older) {
         var previous = el('a', 'prev');
-        previous.href = '/updates/' + older.numero;
+        previous.href = 'https://globalbot.site/blog/' + older.numero;
         previous.appendChild(el('small', '', 'Anterior'));
         previous.appendChild(el('span', '', older.titulo));
         nav.appendChild(previous);
       }
       if (newer) {
         var next = el('a', 'next');
-        next.href = '/updates/' + newer.numero;
+        next.href = 'https://globalbot.site/blog/' + newer.numero;
         next.appendChild(el('small', '', 'Próxima'));
         next.appendChild(el('span', '', newer.titulo));
         nav.appendChild(next);

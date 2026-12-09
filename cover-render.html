@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Capa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/core.css">
+<link rel="stylesheet" href="/css/docs.css">
+<link rel="stylesheet" href="/css/updates.css">
+<style>
+html,body{margin:0;width:1200px;height:630px;overflow:hidden;background:#0a0a0a}
+#stage .cv{width:1200px;height:630px;aspect-ratio:auto;border-radius:0;border:0}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="/js/updates.js"></script>
+<script>
+(function () {
+  var number = Number(new URLSearchParams(location.search).get('n'));
+  var stage = document.getElementById('stage');
+
+  function done() {
+    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    var images = Array.prototype.map.call(stage.querySelectorAll('img'), function (image) {
+      return image.complete ? null : new Promise(function (resolve) { image.onload = image.onerror = resolve; });
+    });
+    Promise.all([ready].concat(images)).then(function () {
+      requestAnimationFrame(function () { document.body.setAttribute('data-ready', '1'); });
+    });
+  }
+
+  fetch('https://api.globalbot.site/updates', { headers: { Accept: 'application/json' } })
+    .then(function (response) { return response.json(); })
+    .then(function (data) {
+      var item = data.atualizacoes.filter(function (entry) { return entry.numero === number; })[0];
+      if (item) stage.appendChild(window.GlobalUpdatesCover(item, data));
+    })
+    .catch(function () {})
+    .then(done);
+})();
+</script>
+</body>
+</html>
