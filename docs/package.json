@@ -1,8 +1,0 @@
-{
-  "name": "global-docs",
-  "private": true,
-  "dependencies": {
-    "@sparticuz/chromium": "138.0.2",
-    "puppeteer-core": "24.15.0"
-  }
-}
