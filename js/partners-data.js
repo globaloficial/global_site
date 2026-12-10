@@ -46,4 +46,12 @@ const PARTNERS = [
     accent: "#ffffff",
     button: "#000000"
   },
+  {
+    name: "Saturn Bot",
+    description: "Bot de aventura espacial para Discord: explore 3 galáxias cheias de planetas, descubra novos lugares e leve seus amigos para outra órbita.",
+    invite: "https://discord.com/oauth2/authorize?client_id=1576798770396532816",
+    icon: "assets/partners/saturn.png",
+    banner: "assets/partners/saturn-banner.png",
+    accent: "#5b4bd6"
+  },
 ];
