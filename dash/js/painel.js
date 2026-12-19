@@ -71,38 +71,49 @@ async function pagePerfil(view, token) {
 }
 
 function editorLayout(layout, salvar) {
-  const campos = {
-    usuario: ["Usuário", "@lia"], mensagem: ["Mensagem", "Oi, pessoal! Como vocês estão?"],
-    servidor: ["Servidor", "Café da tarde"], perfil: ["Perfil", "Ver perfil"],
-    plataforma: ["Plataforma", "Fluxer"], texto: ["Texto extra", ""]
-  };
-  const ordem = [...(layout?.ordem || ["usuario", "mensagem", "servidor", "perfil"])];
-  const extra = el("input", { class: "input", maxlength: 80, placeholder: "Texto extra", "aria-label": "Texto extra", value: layout?.texto || "" });
-  const lista = el("div", { class: "campos" });
+  const modelo = modeloSalvo(layout);
+  const autor = el("input", { class: "input", spellcheck: "false", value: modelo.autor });
+  const corpo = el("textarea", { class: "input", rows: 4, spellcheck: "false" }, modelo.corpo);
   const preview = el("div", { class: "amostra" });
+  const aviso = el("p", { class: "muted", role: "status" });
+  const confirmar = acao("Salvar formato", () => {
+    if (!erroFormato(autor.value, corpo.value)) salvar({ autor: autor.value.trim(), corpo: corpo.value.trim() });
+  }, "fill");
+  const exemplo = { badge: "Staff", plataform: "Fluxer", nickname: "Lia", username: "lia", servername: "Aurora", message: "Alguém aí joga hoje à noite?" };
   function atualizar() {
-    const i = ordem.indexOf("mensagem");
-    const linha = chaves => chaves.map(c => c === "texto" ? extra.value : campos[c][1]).filter(Boolean).join(" · ");
-    mount(preview, el("strong", {}, "Lia"), el("p", { class: "metadados" }, linha(ordem.slice(0, i))),
-      el("p", {}, campos.mensagem[1]), el("p", { class: "metadados" }, linha(ordem.slice(i + 1))));
+    const erro = erroFormato(autor.value, corpo.value);
+    confirmar.disabled = Boolean(erro);
+    aviso.textContent = erro || "Formato válido.";
+    aviso.classList.toggle("invalido", Boolean(erro));
+    preview.hidden = Boolean(erro);
+    if (erro) return;
+    const nome = preencherFormato(autor.value, exemplo, () => "").replace(/ +/g, " ");
+    let link;
+    const texto = preencherFormato(corpo.value, exemplo, rotulo => {
+      link = el("span", { class: "link-exemplo" }, rotulo);
+      return "\0";
+    });
+    const [antes, depois] = texto.split("\0");
+    mount(preview, el("strong", {}, nome), el("p", {}, antes, link, depois));
   }
-  function desenhar() {
-    mount(lista, ordem.map((c, i) => el("div", { class: "linha" },
-      el("span", {}, campos[c][0]), ...setas(ordem, i, desenhar, campos[c][0]),
-      ["usuario", "mensagem"].includes(c) ? el("small", { class: "muted" }, "Obrigatório") :
-        acao("Remover", () => { ordem.splice(i, 1); desenhar(); }))),
-      el("div", { class: "acoes" }, Object.keys(campos).filter(c => !ordem.includes(c)).map(c =>
-        acao("+ " + campos[c][0], () => { ordem.push(c); desenhar(); }))));
-    extra.hidden = !ordem.includes("texto");
-    atualizar();
+  function campo(titulo, input, funcoes) {
+    input.oninput = atualizar;
+    const inserir = valor => {
+      input.setRangeText(valor, input.selectionStart, input.selectionEnd, "end");
+      input.focus();
+      atualizar();
+    };
+    return el("div", {}, el("label", {}, titulo, input),
+      el("div", { class: "acoes" }, funcoes.map(f => acao(f, () => inserir(f)))));
   }
-  extra.oninput = atualizar;
-  desenhar();
+  atualizar();
+  const nomes = ["$badge", "$plataform", "$nickname", "$username"];
   return el("details", { class: "editor" }, el("summary", {}, "Personalizar mensagem"),
-    el("p", { class: "muted" }, "A ordem define o que fica acima e abaixo da mensagem. Campos privados continuam ocultos."),
-    preview, lista, extra, el("div", { class: "acoes" },
-      acao("Salvar layout", () => salvar({ ordem, texto: extra.hidden ? "" : extra.value }), "fill"),
-      acao("Restaurar padrão", () => salvar(null))));
+    el("p", { class: "muted" }, "Use $badge e $username no autor e $message na mensagem. Clique numa função para inserir no cursor."),
+    campo("Autor", autor, nomes), campo("Mensagem", corpo, ["$message", "$servername", "$profile{Ver perfil}", ...nomes]),
+    aviso, preview, el("p", { class: "muted" }, "Ficou com dúvidas? ",
+      el("a", { href: "/docs#linguagem", target: "_blank", rel: "noopener" }, "Consulte a wiki da linguagem.")),
+    el("div", { class: "acoes" }, confirmar, acao("Restaurar padrão", () => salvar(null))));
 }
 
 async function metricas(numeros, grafico, total, token) {

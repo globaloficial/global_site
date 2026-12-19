@@ -70,3 +70,10 @@ summary { cursor:pointer; font-weight:650; color:var(--soft) }
 .app summary::-webkit-details-marker{display:none}
 .app summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
 .app details[open]>summary::before{transform:rotate(45deg)}
+
+.editor label,.editor .inp{display:block;width:100%}
+.editor .inp{font:14px/1.6 ui-monospace,monospace}
+.editor .amostra p{white-space:pre-wrap}
+.editor a,.editor .link-exemplo{color:var(--soft);text-decoration:underline}
+.editor .invalido{color:var(--danger,#ce4134)}
+.editor button:disabled{opacity:.5;cursor:not-allowed}

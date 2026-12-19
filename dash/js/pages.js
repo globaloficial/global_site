@@ -244,7 +244,7 @@ function pageMessages(view) {
     $(".sw", icone).disabled = modo !== "embed";
     preview.classList.toggle("is-text", modo === "webhook");
     mount(preview, el("span", { class: "av" }, "L"),
-      el("div", { class: "prev__b" }, el("strong", {}, "Lia", el("em", {}, "Discord")),
+      el("div", { class: "prev__b" }, el("strong", {}, "[Staff] [Discord] Lia (lia)"),
         el("span", {}, "Alguém aí joga hoje à noite?"),
         $(".sw", recebidas).checked && el("small", { class: "muted" }, "Aurora · Ver perfil")));
   }
