@@ -52,8 +52,8 @@ function renderSide(route) {
   if (!server && state.last) nav.append(navLink(state.last, "ri-dashboard-line", "Voltar ao servidor", false));
   nav.append(navLink("#/perfil", "ri-user-line", "Contas e badges", route.type === "perfil"));
   if (user.equipe) {
-    grupo("Equipe");
-    nav.append(...TEAM_SECTIONS.map(item => navLink("#/equipe/" + item.id, item.icon, item.label, route.type === "team" && route.section === item.id)));
+    grupo(user.administrador ? "Administrador" : "Equipe");
+    nav.append(...TEAM_SECTIONS.filter(item => !item.admin || user.administrador).map(item => navLink("#/equipe/" + item.id, item.icon, item.label, route.type === "team" && route.section === item.id)));
   }
   if (user.atualizacoes) {
     grupo("Publicações");
@@ -71,7 +71,7 @@ function renderSide(route) {
     }
     showLogin();
   } }, icon("ri-logout-box-r-line"));
-  const role = user.equipe ? "Equipe" : state.server?.permissoes.dono ? "Proprietário" : state.server?.permissoes.administrador ? "Administrador" : PLATFORM_LABEL[user.plataforma];
+  const role = user.administrador ? "Administrador" : user.equipe ? "Equipe" : state.server?.permissoes.dono ? "Proprietário" : state.server?.permissoes.administrador ? "Administrador" : PLATFORM_LABEL[user.plataforma];
   const account = el("div", { class: "duser" }, avatar(user), el("span", {}, el("strong", { "data-no-i18n": true }, user.nome), el("small", {}, role)), logout);
   mount($("#side"), picker, menu, nav, account);
   const banner = $("#banner");
@@ -157,7 +157,11 @@ async function renderRoute() {
       mount(view, emptyState("ri-lock-line", "Área restrita", "Esta área é só para a equipe do Global."));
       return;
     }
-    document.title = "Equipe — Painel do Global";
+    document.title = Session.user.administrador ? "Administrador — Painel do Global" : "Equipe — Painel do Global";
+    if (route.section === "anuncios") {
+      if (!Session.user.administrador) return mount(view, emptyState("ri-lock-line", "Área restrita", "Apenas administradores podem enviar anúncios."));
+      return pageAnuncios(view, token);
+    }
     if (route.section === "badges") return pageTeamBadges(view, token);
     if (route.section === "chat") return pageChat(view, token);
     if (route.section === "filtro") return pageTeamFilter(view, token);

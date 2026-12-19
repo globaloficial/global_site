@@ -2722,5 +2722,125 @@ window.I18N_DATA = {
 "Badge criada": [
 "Badge created",
 "Insignia creada"
+],
+"Administrador — Painel do Global": [
+"Administrator — Global Dashboard",
+"Administrador — Panel de Global"
+],
+"Anúncios": [
+"Announcements",
+"Anuncios"
+],
+"Envie uma mensagem aos canais ativos pelo webhook do Global.": [
+"Send a message to active channels using the Global webhook.",
+"Envía un mensaje a los canales activos a través del webhook de Global."
+],
+"Novo anúncio": [
+"New announcement",
+"Nuevo anuncio"
+],
+"Destino": [
+"Destination",
+"Destino"
+],
+"Formato": [
+"Format",
+"Formato"
+],
+"Prévia": [
+"Preview",
+"Vista previa"
+],
+"Chat global": [
+"Global chat",
+"Chat global"
+],
+"Todas as pontes": [
+"All bridges",
+"Todos los puentes"
+],
+"Ambos": [
+"Both",
+"Ambos"
+],
+"Mensagem": [
+"Message",
+"Mensaje"
+],
+"Título do anúncio": [
+"Announcement title",
+"Título del anuncio"
+],
+"Escreva seu anúncio…": [
+"Write your announcement…",
+"Escribe tu anuncio…"
+],
+"Opcional": [
+"Optional",
+"Opcional"
+],
+"Cor": [
+"Color",
+"Color"
+],
+"Rodapé": [
+"Footer",
+"Pie de página"
+],
+"Enviar anúncio": [
+"Send announcement",
+"Enviar anuncio"
+],
+"Verificar": [
+"Check",
+"Comprobar"
+],
+"Enviar este anúncio agora para o chat global?": [
+"Send this announcement to global chat now?",
+"¿Enviar este anuncio ahora al chat global?"
+],
+"Enviar este anúncio agora para todas as pontes?": [
+"Send this announcement to all bridges now?",
+"¿Enviar este anuncio ahora a todos los puentes?"
+],
+"Enviar este anúncio agora para o chat global e todas as pontes?": [
+"Send this announcement to global chat and all bridges now?",
+"¿Enviar este anuncio ahora al chat global y a todos los puentes?"
+],
+"Enviando · {} enviados · {} falhas": [
+"Sending · {} sent · {} failed",
+"Enviando · {} enviados · {} errores"
+],
+"Concluído · {} enviados · {} falhas": [
+"Done · {} sent · {} failed",
+"Finalizado · {} enviados · {} errores"
+],
+"Imagem personalizada": [
+"Custom image",
+"Imagen personalizada"
+],
+"Escolha uma imagem PNG, JPG ou WebP de até 4 MB.": [
+"Choose a PNG, JPG or WebP file up to 4 MB.",
+"Elige una imagen PNG, JPG o WebP de hasta 4 MB."
+],
+"Enviar imagem · PNG, JPG ou WebP até 4 MB": [
+"Upload image · PNG, JPG or WebP up to 4 MB",
+"Subir imagen · PNG, JPG o WebP de hasta 4 MB"
+],
+"Escolha uma imagem.": [
+"Choose an image.",
+"Elige una imagen."
+],
+"As badges são visuais. O acesso administrativo depende da conta do Fluxer.": [
+"Badges are visual. Administrative access depends on the Fluxer account.",
+"Las insignias son visuales. El acceso administrativo depende de la cuenta de Fluxer."
+],
+"Apenas administradores podem enviar anúncios.": [
+"Only administrators can send announcements.",
+"Solo los administradores pueden enviar anuncios."
+],
+"Badges brancas": [
+"White badges",
+"Insignias blancas"
 ]
 };
