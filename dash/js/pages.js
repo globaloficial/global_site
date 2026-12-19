@@ -1,4 +1,4 @@
-const state = { server: null, token: 0 };
+const state = { server: null, token: 0, pending: {} };
 
 const FIELD_LABELS = {
   canalId: "Canal da conexão",
@@ -10,10 +10,11 @@ const FIELD_LABELS = {
   ocultarInfoRecebida: "Ocultar info dos outros servidores",
   mostrarIcone: "Ícone do servidor (embed)",
   modoEnvio: "Modo de envio",
-  cor: "Cor das mensagens"
+  layout: "Formato das mensagens"
 };
 
 const PONTE_LOG = {
+  "ponte:layout": "alterou o formato das mensagens da ponte",
   "ponte:criar": "criou a ponte",
   "ponte:entrar": "entrou na ponte",
   "ponte:sair": "tirou este servidor da ponte",
@@ -49,17 +50,47 @@ function isCurrent(token) {
   return token === state.token;
 }
 
+function barra() {
+  const ativa = Object.keys(state.pending).length > 0;
+  $("#save").hidden = !ativa;
+  $("#save").classList.toggle("on", ativa);
+}
+
+function alterar(campo, valor) {
+  if (valor === state.server.config[campo]) delete state.pending[campo];
+  else state.pending[campo] = valor;
+  barra();
+}
+
+function descartar() {
+  if (Object.keys(state.pending).length && !confirmDialog("Descartar alterações não salvas?")) return false;
+  state.pending = {};
+  barra();
+  return true;
+}
+
 async function saveServer(body) {
   const { plataforma, id } = state.server.servidor;
-
+  const token = state.token;
+  if (state.salvando) return;
+  state.salvando = true;
+  $("#saveb").disabled = true;
+  $("#view").inert = true;
   try {
-    state.server = await apiRequest(`/dash/servidores/${plataforma}/${id}`, { method: "PATCH", body });
+    const dados = await apiRequest("/dash/servidores/" + plataforma + "/" + id, { method: "PATCH", body });
+    if (!isCurrent(token)) return;
+    state.server = dados;
+    state.pending = {};
+    barra();
     toast("Alterações salvas");
+    renderRoute();
   } catch (error) {
-    toast(error.message, "error");
+    if (isCurrent(token)) toast(error.message, "error");
+  } finally {
+    state.salvando = false;
+    $("#saveb").disabled = false;
+    $("#view").inert = false;
   }
-
-  renderRoute();
 }
 
 function formatValue(campo, valor) {
@@ -122,12 +153,9 @@ async function pageServers(view, token, team) {
   mount(view, pageHead(title, desc), lista.length > 6 ? search : null, grid);
 }
 
-function statCard(iconName, label, value) {
-  return el("div", { class: "stat" }, icon(iconName), el("span", { class: "stat__label" }, label), el("strong", { class: "stat__value" }, value));
-}
-
 function logDetail(item) {
   if (item.campo === "ponte:pausa") return `${item.de ? "pausada" : "ativa"} → ${item.para ? "pausada" : "ativa"}`;
+  if (item.campo === "ponte:layout") return formatValue(item.campo, item.para);
   if (item.campo.startsWith("ponte:")) return item.de ? `${item.de} → ${item.para}` : String(item.para ?? "");
   return `${formatValue(item.campo, item.de)} → ${formatValue(item.campo, item.para)}`;
 }
@@ -135,14 +163,9 @@ function logDetail(item) {
 function logRow(item) {
   const text = PONTE_LOG[item.campo] || `alterou ${FIELD_LABELS[item.campo] || item.campo}`;
 
-  return el("li", { class: "log" },
-    avatar(item.autor, "avatar--small"),
-    el("div", { class: "log__text" },
-      el("p", {}, el("strong", {}, item.autor.nome), ` ${text}`),
-      el("p", { class: "log__change" }, logDetail(item))
-    ),
-    el("time", {}, formatDate(item.em))
-  );
+  return el("li", {}, el("i"), el("div", {},
+    el("strong", { "data-no-i18n": true }, item.autor.nome),
+    el("span", {}, text + " · " + logDetail(item)), el("small", {}, formatDate(item.em))));
 }
 
 async function fillLogs(list, limit, token) {
@@ -160,166 +183,90 @@ async function fillLogs(list, limit, token) {
 }
 
 function pageOverview(view, token) {
-  const { config, canais } = state.server;
-  const canal = canais.find((item) => item.id === config.canalId);
-  const logs = el("ul", { class: "logs" });
+  const { config } = state.server;
+  const action = config.bloqueado ? null : !config.conectado
+    ? el("a", { class: "btn btn--sm", href: serverBase() + "/conexao" }, "Conectar")
+    : el("button", { class: "btn btn--sm", onclick: () => saveServer({ pausado: !config.pausado }) }, config.pausado ? "Retomar chat" : "Pausar chat");
+  const numeros = el("div", { class: "stats4" });
+  const grafico = el("div", { class: "wk" });
+  const atividade = el("ul", { class: Session.user.equipe ? "lives" : "tl" });
+  const total = el("p", { class: "muted" });
+  mount(view, pageHead("Visão geral", "O estado do chat global no seu servidor.", action),
+    config.bloqueado && el("p", { class: "alert" }, "Este servidor está bloqueado do Global."),
+    numeros, el("div", { class: "grid2" },
+      card("Mensagens na semana", null, grafico),
+      card(Session.user.equipe ? "Ao vivo no chat global" : "Últimas alterações", null, atividade)), total);
+  metricas(numeros, grafico, total, token);
+  if (Session.user.equipe) acompanhar(atividade, token);
+  else fillLogs(atividade, 3, token);
+}
 
-  const numeros = el("div", { class: "stack" });
-  metricas(numeros, token);
-  fillLogs(logs, 5, token);
-
-  mount(view, 
-    pageHead("Visão geral", "Como o Global está configurado neste servidor."),
-    config.bloqueado ? el("div", { class: "alert alert--danger" }, icon("ri-forbid-2-line"), "Este servidor está bloqueado do Global. As mensagens não são enviadas nem recebidas.") : null,
-    el("div", { class: "stats" },
-      statCard("ri-global-line", "Conexão Global", config.conectado ? (config.pausado ? "Pausada" : "Ativa") : "Desconectada"),
-      statCard("ri-hashtag", "Canal", canal ? canal.nome : config.conectado ? "Canal não encontrado" : "—"),
-      statCard("ri-send-plane-line", "Modo de envio", config.modoEnvio === "webhook" ? "Webhook" : "Embed"),
-      statCard("ri-shield-check-line", "Filtros", [config.filtrarPalavroes && "Palavrões", config.filtrarLinks && "Links"].filter(Boolean).join(" e ") || "Nenhum")
-    ),
-    numeros,
-    card("Atalhos", "Ajustes mais usados.",
-      el("div", { class: "shortcuts" },
-        el("a", { class: "btn btn--line", href: `${serverBase()}/conexao` }, icon("ri-global-line"), "Conexão Global"),
-        el("a", { class: "btn btn--line", href: `${serverBase()}/filtros` }, icon("ri-shield-check-line"), "Filtros"),
-        el("a", { class: "btn btn--line", href: `${serverBase()}/mensagens` }, icon("ri-chat-settings-line"), "Mensagens")
-      )
-    ),
-    card("Últimas alterações", "O que mudou por aqui recentemente.", logs)
-  );
+function ajuste(key, title, description, inverter = false, disabled = false) {
+  const atual = state.server.config[key];
+  return switchRow({ title, description, checked: inverter ? !atual : atual, disabled,
+    onChange: value => alterar(key, inverter ? !value : value) });
 }
 
 function pageConnection(view) {
   const { config, canais } = state.server;
-  const select = el("select", { class: "input", "aria-label": "Canal da conexão" },
-    el("option", { value: "" }, "Escolha um canal"),
-    ...canais.map((canal) => el("option", { value: canal.id }, `# ${canal.nome}${canal.nsfw ? " (+18)" : ""}`))
-  );
+  const select = el("select", { class: "sel", disabled: config.bloqueado },
+    el("option", { value: "", disabled: true }, "Escolha um canal"),
+    canais.map(c => el("option", { value: c.id, disabled: c.nsfw }, "#" + c.nome + (c.nsfw ? " (+18)" : ""))));
   select.value = config.canalId || "";
-
-  const connect = el("button", { class: "btn btn--fill", type: "button" }, icon("ri-plug-line"), config.conectado ? "Trocar canal" : "Conectar");
-
-  connect.addEventListener("click", () => {
-    if (!select.value) return toast("Escolha um canal primeiro.", "error");
-    if (select.value === config.canalId) return toast("Esse já é o canal conectado.", "error");
-    connect.disabled = true;
-    saveServer({ canalId: select.value });
-  });
-
-  const disconnect = el("button", { class: "btn btn--danger", type: "button" }, icon("ri-link-unlink"), "Desconectar");
-
-  disconnect.addEventListener("click", () => {
-    if (!confirmDialog("Desconectar este servidor do chat global? As mensagens deixam de ser enviadas e recebidas.")) return;
-    disconnect.disabled = true;
-    saveServer({ canalId: null });
-  });
-
-  mount(view, 
-    pageHead("Conexão Global", "Escolha o canal que conversa com os outros servidores."),
-    config.bloqueado ? el("div", { class: "alert alert--danger" }, icon("ri-forbid-2-line"), "Este servidor está bloqueado do Global e não pode se conectar.") : null,
-    card("Canal da conexão", "Canais +18 não podem ser conectados, conforme a Política de Privacidade.",
-      el("div", { class: "field" }, select, connect, config.conectado ? disconnect : null)
-    ),
-    card(null, null,
-      switchRow({
-        title: "Pausar conexão",
-        description: "Pausa o envio e o recebimento de mensagens sem desconectar o canal.",
-        checked: config.pausado,
-        disabled: !config.conectado,
-        onChange: (value) => saveServer({ pausado: value })
-      })
-    )
-  );
+  const ativo = ajuste("pausado", "Chat ativo", "Pausar interrompe o envio e o recebimento.", true, !config.conectado || config.bloqueado);
+  select.onchange = () => {
+    alterar("canalId", select.value);
+    $(".sw", ativo).disabled = false;
+  };
+  mount(view, pageHead("Conexão Global", "Escolha o canal da conexão e controle o que passa por ele."),
+    card(null, null, el("label", { class: "field" }, el("span", {}, "Canal do chat global"), select),
+      ativo, ajuste("ocultarServidor", "Mostrar o nome do servidor", "Exibe de qual servidor cada mensagem veio.", true),
+      config.conectado && acao("Desconectar", () => {
+        if (confirmDialog("Desconectar este servidor do chat global e descartar ajustes pendentes?")) saveServer({ canalId: null });
+      }, "danger")));
 }
 
 function pageFilters(view) {
-  const { config } = state.server;
-
-  mount(view, 
-    pageHead("Filtros", "Escolha o que este servidor aceita enviar e receber."),
+  mount(view, pageHead("Filtros", "Mantenha a conversa saudável nos dois lados."),
     card(null, null,
-      switchRow({
-        title: "Filtrar palavrões",
-        description: "Com o filtro ativo, este servidor não recebe mensagens com palavrões e as enviadas daqui com isso são apagadas.",
-        checked: config.filtrarPalavroes,
-        onChange: (value) => saveServer({ filtrarPalavroes: value })
-      }),
-      switchRow({
-        title: "Filtrar links",
-        description: "Bloqueia mensagens com links, tanto as recebidas quanto as enviadas daqui.",
-        checked: config.filtrarLinks,
-        onChange: (value) => saveServer({ filtrarLinks: value })
-      })
-    )
-  );
-}
-
-function modeOption(value, title, text, current) {
-  const button = el("button", { class: `mode${current === value ? " is-active" : ""}`, type: "button", "aria-pressed": String(current === value) },
-    el("strong", {}, title), el("span", {}, text));
-
-  button.addEventListener("click", () => {
-    if (current !== value) saveServer({ modoEnvio: value });
-  });
-  return button;
+      ajuste("filtrarPalavroes", "Filtro de palavrões", "Bloqueia mensagens com palavras ofensivas."),
+      ajuste("filtrarLinks", "Filtro de links", "Bloqueia links nas mensagens enviadas e recebidas.")));
 }
 
 function pageMessages(view) {
   const { config, permissoes } = state.server;
-  const embed = config.modoEnvio !== "webhook";
-  const color = el("input", { class: "color", type: "color", value: config.cor || "#0330ef", "aria-label": "Cor das mensagens" });
-
-  mount(view, 
-    pageHead("Mensagens", "Como as mensagens de outros servidores aparecem aqui."),
-    card("Modo de envio", "O webhook deixa as conversas mais naturais, com o nome e a foto de quem escreveu.",
-      el("div", { class: "modes" },
-        modeOption("embed", "Embed", "Cada mensagem aparece dentro de um cartão.", config.modoEnvio),
-        modeOption("webhook", "Webhook", "A mensagem aparece como se a pessoa tivesse escrito.", config.modoEnvio)
-      )
-    ),
-    card("Aparência", "Escolha o que mostrar junto de cada mensagem.",
-      switchRow({
-        title: "Ocultar nome do servidor",
-        description: "Esconde o nome do servidor de origem nas mensagens.",
-        checked: config.ocultarServidor,
-        onChange: (value) => saveServer({ ocultarServidor: value })
-      }),
-      switchRow({
-        title: "Ocultar link do perfil",
-        description: "Remove o link “Ver perfil” das mensagens.",
-        checked: config.ocultarPerfil,
-        onChange: (value) => saveServer({ ocultarPerfil: value })
-      }),
-      switchRow({
-        title: "Ocultar info dos outros servidores",
-        description: "Remove o nome do servidor e o “Ver perfil” das mensagens que chegam aqui, deixando cada mensagem mais limpa.",
-        checked: config.ocultarInfoRecebida,
-        onChange: (value) => saveServer({ ocultarInfoRecebida: value })
-      }),
-      switchRow({
-        title: "Mostrar ícone do servidor",
-        description: embed ? "Aparece no rodapé das mensagens em embed." : "Só funciona no modo embed.",
-        checked: config.mostrarIcone,
-        disabled: !embed,
-        onChange: (value) => saveServer({ mostrarIcone: value })
-      })
-    ),
-    permissoes.dono ? card("Formato das mensagens", "Personalize o que chega a este servidor.", editorLayout(config.layout, layout => saveServer({ layout }))) : null,
-    permissoes.equipe ? card("Cor das mensagens", "Área da equipe: cor usada nas mensagens deste servidor.",
-      el("div", { class: "field" }, color,
-        el("button", { class: "btn btn--fill", type: "button", onclick: () => saveServer({ cor: color.value }) }, "Salvar cor"),
-        config.cor ? el("button", { class: "btn btn--line", type: "button", onclick: () => saveServer({ cor: null }) }, "Remover cor") : null)
-    ) : null
-  );
+  const modos = el("div", { class: "seg seg--s" });
+  const preview = el("div", { class: "prev" });
+  const icone = ajuste("mostrarIcone", "Mostrar o ícone do servidor", "Aparece no rodapé do cartão.");
+  const recebidas = ajuste("ocultarInfoRecebida", "Informações de outros servidores", "Mostra a origem e o perfil nas mensagens recebidas.", true);
+  function mostrar(modo) {
+    for (const btn of modos.children) btn.setAttribute("aria-selected", String(btn.value === modo));
+    $(".sw", icone).disabled = modo !== "embed";
+    preview.classList.toggle("is-text", modo === "webhook");
+    mount(preview, el("span", { class: "av" }, "L"),
+      el("div", { class: "prev__b" }, el("strong", {}, "Lia", el("em", {}, "Discord")),
+        el("span", {}, "Alguém aí joga hoje à noite?"),
+        $(".sw", recebidas).checked && el("small", { class: "muted" }, "Aurora · Ver perfil")));
+  }
+  for (const [value, label] of [["webhook", "Webhook"], ["embed", "Cartão"]]) {
+    modos.append(el("button", { type: "button", value, onclick: () => { alterar("modoEnvio", value); mostrar(value); } }, label));
+  }
+  recebidas.onchange = () => mostrar($('[aria-selected="true"]', modos).value);
+  mostrar(config.modoEnvio);
+  mount(view, pageHead("Mensagens", "Defina como cada mensagem aparece no seu canal."),
+    el("div", { class: "grid2" }, card("Modo de envio", null, modos, icone,
+      ajuste("ocultarPerfil", "Mostrar o perfil", "Inclui o link para o perfil nas mensagens enviadas.", true), recebidas),
+      card("Prévia", null, preview)),
+    permissoes.dono && card(null, null, editorLayout(config.layout, layout => saveServer({ ...state.pending, layout }))));
 }
 
 function pageLogs(view, token) {
-  const logs = el("ul", { class: "logs" });
+  const logs = el("ul", { class: "pcard tl" });
 
   fillLogs(logs, 0, token);
   mount(view, 
     pageHead("Registro de alterações", "Quem mudou o quê neste servidor pelo painel. Os registros ficam guardados por 90 dias."),
-    card(null, null, logs)
+    logs
   );
 }
 
@@ -388,7 +335,7 @@ async function pageTeamBlocks(view, token) {
     if (!isCurrent(token)) return;
 
     mount(table, card(null, null, lista.length
-      ? el("ul", { class: "logs" }, ...lista.map((item) => el("li", { class: "log" },
+      ? el("ul", { class: "pcard tl" }, ...lista.map((item) => el("li", { class: "log" },
         badge(item.tipo === "servidor" ? "Servidor" : "Usuário", "brand"),
         el("div", { class: "log__text" }, el("p", {}, el("strong", {}, item.id)), el("p", { class: "log__change" }, item.motivo || "Motivo não informado")),
         el("button", { class: "btn btn--line btn--small", type: "button", onclick: () => unblock(item) }, "Desbloquear"))))
@@ -474,28 +421,34 @@ function bridgeCard(ponte, run, base, limites) {
     }
   } }, ponte.codigo, icon("ri-file-copy-line"));
 
-  const owner = ponte.souDono ? el("div", { class: "bridge__tools" },
-    el("button", { class: "btn btn--line btn--small", type: "button", onclick: () => {
+  const owner = ponte.souDono ? el("div", { class: "brg__a" },
+    el("button", { class: "pill", type: "button", onclick: () => {
       const nome = window.prompt("Novo nome da ponte", ponte.nome);
       if (nome && nome.trim() && nome.trim() !== ponte.nome) run(() => apiRequest(`${base}/${ponte.codigo}`, { method: "PATCH", body: { nome } }), "Ponte renomeada");
-    } }, icon("ri-edit-line"), "Renomear"),
-    el("button", { class: "btn btn--danger btn--small", type: "button", onclick: () => {
+    } }, "Renomear"),
+    el("button", { class: "pill pill--x", type: "button", onclick: () => {
       if (!confirmDialog("Encerrar a ponte? Todos os canais são desligados dela e o código deixa de funcionar.")) return;
       run(() => apiRequest(`${base}/${ponte.codigo}`, { method: "DELETE" }), "Ponte encerrada");
-    } }, icon("ri-delete-bin-line"), "Encerrar")
+    } }, "Encerrar")
   ) : null;
 
-  return el("section", { class: "card bridge" },
-    el("header", { class: "bridge__head" },
-      el("div", { class: "bridge__title" },
-        el("h2", { class: "card__title" }, ponte.nome),
-        el("div", { class: "bridge__meta" }, badge(ponte.souDono ? "Você é o dono" : "Participante", ponte.souDono ? "brand" : "muted"), copy,
-          el("span", { class: "muted" }, `${ponte.participantes.length} de ${limites.participantes} servidores`))
-      ),
-      owner
-    ),
-    ponte.editarLayout ? editorLayout(ponte.layout, layout => run(() => apiRequest(`${base}/${ponte.codigo}`, { method: "PATCH", body: { layout } }), "Layout da ponte salvo")) : null,
-    el("ul", { class: "members" }, ...ponte.participantes.map((p) => participantRow(ponte, p, run, base)))
+  const local = ponte.participantes.find(p => p.eu);
+  const destinos = ponte.participantes.filter(p => !p.eu);
+  const redes = [...new Set(ponte.participantes.map(p => PLATFORM_LABEL[p.plataforma]))];
+  const ativa = !local?.pausado && destinos.some(p => !p.pausado);
+  const origem = local?.canalNome ? "#" + local.canalNome : state.server.servidor.nome;
+  const rota = destinos.length ? origem + " ⇄ " + destinos.map(p => p.nomeServidor).join(", ") : origem;
+  return el("li", { class: "bridge" },
+    el("div", { class: "brg" },
+      el("div", { class: "brg__n", "data-no-i18n": true }, el("strong", {}, ponte.nome), el("small", {}, rota)),
+      el("span", { class: "tag", "data-no-i18n": true }, redes.join(" + ")),
+      el("span", { class: ativa ? "state on" : "state" }, ativa ? "Ativa" : local?.pausado || destinos.length ? "Pausada" : "Aguardando"),
+      owner),
+    el("details", { class: "participantes" },
+      el("summary", {}, "Servidores e código da ponte"),
+      el("div", { class: "acoes" }, copy, el("span", { class: "muted" }, ponte.participantes.length + " de " + limites.participantes + " servidores")),
+      el("ul", { class: "members" }, ponte.participantes.map(p => participantRow(ponte, p, run, base)))),
+    ponte.editarLayout ? editorLayout(ponte.layout, layout => run(() => apiRequest(`${base}/${ponte.codigo}`, { method: "PATCH", body: { layout } }), "Layout da ponte salvo")) : null
   );
 }
 
@@ -511,7 +464,12 @@ function channelSelect(canais, label) {
 async function pageBridges(view, token) {
   const { plataforma, id } = state.server.servidor;
   const base = `/dash/servidores/${plataforma}/${id}/pontes`;
-  const head = pageHead("Pontes", "Ligue canais de servidores amigos, do Fluxer, do Discord ou do Stoat, sem passar pelo chat global.");
+  const forms = el("div", { class: "grid2", hidden: true });
+  const abrir = el("button", { class: "btn btn--sm", onclick: () => {
+    forms.hidden = !forms.hidden;
+    abrir.textContent = forms.hidden ? "Nova ponte" : "Cancelar";
+  } }, "Nova ponte");
+  const head = pageHead("Pontes", "Ligue canais de plataformas diferentes em uma única conversa.", abrir);
 
   mount(view, head, el("p", { class: "muted" }, "Carregando…"));
 
@@ -529,9 +487,12 @@ async function pageBridges(view, token) {
   const run = async (request, success) => {
     try {
       data = await request();
+      forms.hidden = true;
+      abrir.textContent = "Nova ponte";
       toast(success);
     } catch (error) {
       toast(error.message, "error");
+      return;
     }
     if (isCurrent(token)) draw();
   };
@@ -556,16 +517,17 @@ async function pageBridges(view, token) {
       run(() => apiRequest(`${base}/entrar`, { method: "POST", body: { codigo: joinCode.value, canalId: joinChannel.value } }), "Você entrou na ponte");
     });
 
-    mount(body,
-      data.adulto ? el("div", { class: "alert alert--danger" }, icon("ri-forbid-2-line"), "Servidores +18 não podem usar pontes, conforme a Política de Privacidade.") : null,
-      el("div", { class: "two" },
+    mount(forms,
         card("Criar ponte", "Você recebe um código para chamar os servidores amigos.", el("div", { class: "stack stack--tight" }, createName, createChannel, createButton)),
         card("Entrar numa ponte", "Use o código que um amigo te passou.", el("div", { class: "stack stack--tight" }, joinCode, joinChannel, joinButton))
-      ),
-      el("p", { class: "muted" }, `Até ${data.limites.participantes} servidores por ponte e ${data.limites.pontes} pontes por servidor. Um canal não fica no chat global e numa ponte ao mesmo tempo, e canais +18 não entram.`),
+      );
+    mount(body,
+      data.adulto ? el("div", { class: "alert alert--danger" }, icon("ri-forbid-2-line"), "Servidores +18 não podem usar pontes, conforme a Política de Privacidade.") : null,
+      forms,
       data.pontes.length
-        ? data.pontes.map((ponte) => bridgeCard(ponte, run, base, data.limites))
-        : card(null, null, emptyState("ri-links-line", "Nenhuma ponte por aqui", "Crie uma ponte ou entre numa com o código de um amigo."))
+        ? el("ul", { class: "pcard brgs" }, data.pontes.map(ponte => bridgeCard(ponte, run, base, data.limites)))
+        : card(null, null, emptyState("ri-links-line", "Nenhuma ponte por aqui", "Crie uma ponte ou entre numa com o código de um amigo.")),
+      el("p", { class: "muted" }, `Até ${data.limites.participantes} servidores por ponte e ${data.limites.pontes} pontes por servidor. Use um canal livre que não seja +18.`)
     );
   };
 

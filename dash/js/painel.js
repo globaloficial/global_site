@@ -105,25 +105,45 @@ function editorLayout(layout, salvar) {
       acao("Restaurar padrão", () => salvar(null))));
 }
 
-async function metricas(host, token) {
-  const { plataforma, id } = state.server.servidor;
+async function metricas(numeros, grafico, total, token) {
+  const { servidor, config } = state.server;
   try {
-    const m = await apiRequest(`/dash/servidores/${plataforma}/${id}/metricas`);
+    const m = await apiRequest("/dash/servidores/" + servidor.plataforma + "/" + servidor.id + "/metricas");
     if (!isCurrent(token)) return;
     const max = Math.max(1, ...m.semana.map(d => d.mensagens));
-    const data = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "America/Sao_Paulo" });
-    mount(host, el("div", { class: "stats" },
-      statCard("ri-chat-3-line", "Mensagens hoje", m.semana.at(-1).mensagens),
-      statCard("ri-pie-chart-line", "Total enviado", m.total.toLocaleString("pt-BR")),
-      statCard("ri-links-line", "Pontes ativas", m.pontes),
-      statCard("ri-global-line", "Servidores na rede", m.servidores)),
-      card("Últimos sete dias", "Mensagens de origem ainda registradas neste servidor, no horário de Brasília.",
-        el("div", { class: "semana" }, m.semana.map(d => {
-          const barra = el("i");
-          barra.style.height = Math.round(d.mensagens * 104 / max) + "px";
-          return el("div", {}, el("strong", {}, d.mensagens), barra, el("span", {}, data.format(d.dia)));
-        }))));
-  } catch (e) { if (isCurrent(token)) mount(host, el("p", { class: "muted" }, e.message)); }
+    const data = new Intl.DateTimeFormat(document.documentElement.lang, { weekday: "short", timeZone: "America/Sao_Paulo" });
+    const valor = n => n.toLocaleString(document.documentElement.lang);
+    const stat = (n, label) => el("div", { class: "stat" }, el("b", {}, valor(n)), el("span", {}, label));
+    mount(numeros, stat(m.semana.at(-1).mensagens, "Mensagens hoje"), stat(m.servidores, "Servidores conectados"),
+      stat(m.pontes, "Pontes ativas"), stat([config.filtrarPalavroes, config.filtrarLinks].filter(Boolean).length + " / 2", "Filtros ativos"));
+    mount(grafico, m.semana.map(d => {
+      const barra = el("i");
+      barra.style.setProperty("--h", Math.round(d.mensagens * 84 / max) + "%");
+      const dia = data.format(d.dia).replace(".", "");
+      return el("div", { class: "wk__b", title: valor(d.mensagens), "aria-label": dia + " · " + valor(d.mensagens) },
+        barra, el("span", {}, dia.charAt(0).toUpperCase() + dia.slice(1)));
+    }));
+    total.textContent = "Total de mensagens deste servidor · " + valor(m.total);
+  } catch (e) { if (isCurrent(token)) mount(numeros, el("p", { class: "muted" }, e.message)); }
+}
+
+async function acompanhar(lista, token) {
+  if (!isCurrent(token) || !Session.user?.equipe) return;
+  try {
+    if (!document.hidden) {
+      const { mensagens } = await apiRequest("/dash/equipe/chat");
+      if (!isCurrent(token)) return;
+      mount(lista, mensagens.length ? mensagens.slice(0, 3).map(m => el("li", { class: "live" },
+        avatar(m.usuario), el("div", { "data-no-i18n": true }, el("strong", {}, m.usuario.nome,
+          el("em", {}, PLATFORM_LABEL[m.plataforma])), el("span", {}, m.texto || "Mensagem com mídia")),
+        el("small", {}, new Date(m.em).toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" }))))
+        : el("li", { class: "muted" }, "Aguardando mensagens"));
+    }
+  } catch (e) {
+    mount(lista, el("li", { class: "muted" }, e.message));
+    if (e.status === 401 || e.status === 403) return;
+  }
+  setTimeout(() => acompanhar(lista, token), 5000);
 }
 
 function pageChat(view, token) {
@@ -155,7 +175,7 @@ function pageChat(view, token) {
   function linha(m) {
     const u = m.usuario;
     const s = m.servidor;
-    return el("article", { class: "card mensagem" },
+    return el("article", { class: "pcard mensagem" },
       el("div", { class: "pessoa" }, avatar(u), el("strong", {}, u.nome), badge(PLATFORM_LABEL[m.plataforma], "brand"), el("small", {}, formatDate(m.em))),
       el("p", { class: "corpo" }, m.texto || "Mensagem com mídia"),
       el("details", {}, el("summary", {}, "Usuário e servidor"),
@@ -187,7 +207,7 @@ function pageChat(view, token) {
         linhas.set(m.id, { no, texto: m.texto, chave: [m.id, m.usuario.nome, m.usuario.username, m.usuario.id, m.servidor.nome, m.servidor.id].join(" ").toLowerCase() });
       }
       filtrar();
-      estado.textContent = mensagens.length ? "Atualizado às " + new Date().toLocaleTimeString() : "Aguardando mensagens";
+      estado.textContent = mensagens.length ? "Atualizado às " + new Date().toLocaleTimeString(document.documentElement.lang) : "Aguardando mensagens";
     } catch (e) {
       if (!isCurrent(token)) return;
       if (e.status === 401 || e.status === 403) { mount(lista); linhas.clear(); ++state.token; }

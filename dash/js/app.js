@@ -29,63 +29,76 @@ function parseRoute() {
 }
 
 function navLink(href, iconName, label, active) {
-  return el("a", { class: `nav__link${active ? " is-active" : ""}`, href, "aria-current": active ? "page" : null }, icon(iconName), el("span", {}, label));
+  return el("a", { class: "dnav__i", href, "aria-current": active ? "page" : null }, icon(iconName), el("span", {}, label));
 }
 
 function renderSide(route) {
-  const side = $("#side");
   const user = Session.user;
-  const nav = el("nav", { class: "nav" });
-
-  if (route.type === "server" && state.server) {
-    const { servidor } = state.server;
-
-    mount(side);
-    nav.append(
-      el("div", { class: "side__server" }, avatar(servidor, "avatar--xl"), el("strong", {}, servidor.nome), badge(PLATFORM_LABEL[servidor.plataforma], "brand")),
-      el("a", { class: "btn btn--line btn--small side__back", href: "#/" }, icon("ri-arrow-left-s-line"), "Voltar aos servidores"),
-      el("p", { class: "nav__label" }, "Servidor"),
-      ...SERVER_SECTIONS.map((item) => navLink(`#/s/${servidor.plataforma}/${servidor.id}${item.id ? `/${item.id}` : ""}`, item.icon, item.label, route.section === item.id))
-    );
+  const server = state.server?.servidor;
+  const template = $("#sections").content;
+  const nav = el("nav", { class: "dnav", "aria-label": "Painel" });
+  const menu = el("div", { class: "dsrv__menu", id: "srvmenu", hidden: true });
+  const picker = el("button", { type: "button", class: "dsrv", id: "srv", "aria-expanded": "false", "aria-controls": "srvmenu" },
+    avatar(server || user), el("span", { class: "dsrv__t" },
+      el("strong", { "data-no-i18n": true }, (server || user).nome),
+      el("small", { "data-no-i18n": true }, PLATFORM_LABEL[(server || user).plataforma])),
+    template.lastElementChild.cloneNode(true));
+  picker.onclick = async () => {
+    menu.hidden = !menu.hidden;
+    picker.setAttribute("aria-expanded", String(!menu.hidden));
+    if (menu.hidden) return;
+    mount(menu, el("button", { onclick: () => { location.hash = "#/"; menu.hidden = true; picker.setAttribute("aria-expanded", "false"); } }, "Seus servidores"));
+    if (matchMedia("(max-width:980px)").matches) menu.append(el("button", { onclick: toggleTheme }, "Alternar tema"), el("button", { onclick: () => logout.click() }, "Sair"));
+    try {
+      const { servidores } = await apiRequest("/dash/servidores");
+      menu.append(...servidores.map(s => el("button", { onclick: () => {
+        location.hash = "#/s/" + s.plataforma + "/" + s.id;
+        menu.hidden = true;
+        picker.setAttribute("aria-expanded", "false");
+      } }, el("span", { "data-no-i18n": true }, s.nome), el("small", {}, PLATFORM_LABEL[s.plataforma]))));
+    } catch (e) { toast(e.message, "error"); }
+  };
+  if (server) {
+    $$(".dnav__i", template).forEach((button, i) => {
+      const { id } = SERVER_SECTIONS[i];
+      const link = el("a", { class: "dnav__i", href: serverBase() + (id ? "/" + id : ""), "aria-current": route.section === id ? "page" : null });
+      link.append(...button.cloneNode(true).childNodes);
+      nav.append(link);
+    });
   } else {
-    nav.append(el("p", { class: "nav__label" }, "Painel"), navLink("#/", "ri-server-line", "Seus servidores", route.type === "servers"));
+    nav.append(navLink("#/", "ri-server-line", "Seus servidores", route.type === "servers"));
+    if (state.last) nav.append(navLink(state.last, "ri-dashboard-line", "Voltar ao servidor", false));
   }
-
   nav.append(navLink("#/perfil", "ri-user-line", "Contas e badges", route.type === "perfil"));
-
   if (user.equipe) {
-    nav.append(
-      el("p", { class: "nav__label" }, "Equipe"),
-      ...TEAM_SECTIONS.map((item) => navLink(`#/equipe/${item.id}`, item.icon, item.label, route.type === "team" && route.section === item.id))
-    );
+    if (server) nav.append(navLink("#/equipe/chat", "ri-live-line", "Equipe", false));
+    else nav.append(...TEAM_SECTIONS.map(item => navLink("#/equipe/" + item.id, item.icon, item.label, route.type === "team" && route.section === item.id)));
   }
-
-  if (user.atualizacoes) {
-    nav.append(
-      el("p", { class: "nav__label" }, "Conteúdo"),
-      navLink("#/atualizacoes", "ri-megaphone-line", "Atualizações", route.type === "updates")
-    );
-  }
-
-  const theme = el("button", { class: "iconbtn", type: "button", "aria-label": "Alternar tema", onclick: toggleTheme }, icon("ri-contrast-2-line"));
-  const logout = el("button", { class: "iconbtn", type: "button", "aria-label": "Sair", onclick: async () => {
+  if (user.atualizacoes) nav.append(navLink("#/atualizacoes", "ri-megaphone-line", "Atualizações", route.type === "updates"));
+  const theme = el("button", { class: "iconbtn", "aria-label": "Alternar tema", onclick: toggleTheme }, icon("ri-contrast-2-line"));
+  const logout = el("button", { class: "iconbtn", "aria-label": "Sair", onclick: async () => {
+    if (!descartar()) return;
     ++state.token;
-    state.server = null;
+    state.server = state.last = null;
     mount($("#view"));
     await Session.logout();
-    start();
+    showLogin();
   } }, icon("ri-logout-box-r-line"));
-
-  mount(side, 
-    el("a", { class: "side__logo", href: "#/", "aria-label": "Global — painel" }, el("img", { src: "/assets/wordmark.svg", alt: "", width: "1920", height: "1157" })),
-    nav,
-    el("div", { class: "side__user" },
-      avatar(user, "avatar--small"),
-      el("span", { class: "side__name" }, el("strong", {}, user.nome), user.equipe ? badge("Equipe", "brand") : null),
-      theme,
-      logout
-    )
-  );
+  const role = user.equipe ? "Equipe" : state.server?.permissoes.dono ? "Proprietário" : state.server?.permissoes.administrador ? "Administrador" : PLATFORM_LABEL[user.plataforma];
+  const account = el("div", { class: "duser" }, avatar(user), el("span", {}, el("strong", { "data-no-i18n": true }, user.nome), el("small", {}, role)), theme, logout);
+  mount($("#side"), picker, menu, nav, account);
+  const banner = $("#banner");
+  banner.hidden = !server;
+  if (server) {
+    const { config, canais } = state.server;
+    const canal = canais.find(c => c.id === config.canalId);
+    const ativo = config.conectado && !config.pausado && !config.bloqueado;
+    const status = config.bloqueado ? "Bloqueada" : ativo ? "Ativa" : config.conectado ? "Pausada" : "Desconectada";
+    mount(banner, el("span", { class: ativo ? "state on" : "state" }, status),
+      el("p", { "data-no-i18n": true }, canal ? "#" + canal.nome + " · " + (config.modoEnvio === "webhook" ? "Webhook" : "Cartão") : server.nome));
+  }
+  const current = $("[aria-current]", nav);
+  if (current) nav.scrollLeft = current.offsetLeft - nav.offsetLeft - (nav.clientWidth - current.clientWidth) / 2;
 }
 
 async function loadServer(route, token) {
@@ -113,17 +126,25 @@ async function loadServer(route, token) {
 async function renderRoute() {
   if (!Session.user) return;
 
-  const token = ++state.token;
+  const token = state.token + 1;
   const route = parseRoute();
   const view = $("#view");
 
-  if (route.type !== "server") state.server = null;
 
-  closeMenu();
+
+  if (state.hash !== location.hash && !descartar()) {
+    history.replaceState(null, "", location.pathname + state.hash);
+    return;
+  }
+  state.hash = location.hash;
+  state.token = token;
+  if (route.type !== "server") state.server = null;
+  mount(view);
   window.scrollTo(0, 0);
 
   if (route.type === "server") {
     if (!(await loadServer(route, token))) return;
+    state.last = serverBase();
     renderSide(route);
     document.title = `${state.server.servidor.nome} — Painel do Global`;
     const page = Object.hasOwn(SERVER_PAGES, route.section) ? SERVER_PAGES[route.section] : pageOverview;
@@ -160,16 +181,6 @@ async function renderRoute() {
   pageServers(view, token, false);
 }
 
-function openMenu() {
-  $("#side").classList.add("is-open");
-  $("#scrim").classList.add("is-open");
-}
-
-function closeMenu() {
-  $("#side").classList.remove("is-open");
-  $("#scrim").classList.remove("is-open");
-}
-
 function showLogin() {
   mount($("#side"));
   $("#shell").hidden = true;
@@ -189,6 +200,13 @@ async function start() {
 
   $("#login").hidden = true;
   $("#shell").hidden = false;
+  if (!location.hash) {
+    try {
+      const { servidores } = await apiRequest("/dash/servidores");
+      const first = servidores.find(s => s.conectado) || servidores[0];
+      if (first && !location.hash) history.replaceState(null, "", "#/s/" + first.plataforma + "/" + first.id);
+    } catch {}
+  }
   renderRoute();
 }
 
@@ -201,8 +219,13 @@ function init() {
   if (status === "erro") $("#login-error").textContent = "Não foi possível concluir o login. Tente novamente.";
   if (status === "indisponivel") $("#login-error").textContent = "O login está indisponível no momento.";
 
-  $("#menu-open").addEventListener("click", openMenu);
-  $("#scrim").addEventListener("click", closeMenu);
+  $("#saveb").onclick = () => saveServer({ ...state.pending });
+  window.addEventListener("beforeunload", e => {
+    if (Object.keys(state.pending).length) { e.preventDefault(); e.returnValue = ""; }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("#srvmenu") && !$("#srvmenu").hidden) $("#srv").click();
+  });
   window.addEventListener("hashchange", renderRoute);
 
   start();
