@@ -1,14 +1,14 @@
 <div align="center">
 
-<a href="https://globalbot.site"><img src="assets/readme/global.png" alt="Global" width="120" height="120"></a>
+<a href="https://globalbot.site"><img src="assets/global.png" alt="Global" width="120" height="120"></a>
 
 # Global
 
 O site do chat que liga o Fluxer, o Discord e o Stoat.
 
-[![Site](https://img.shields.io/badge/site-globalbot.site-0330ef?style=flat&labelColor=121315)](https://globalbot.site)
-[![Bot](https://img.shields.io/badge/bot-globaloficial%2Fglobal-0330ef?style=flat&labelColor=121315&logo=github)](https://github.com/globaloficial/global)
-[![Vercel](https://img.shields.io/badge/Vercel-hospedagem-0330ef?style=flat&labelColor=121315&logo=vercel&logoColor=white)](https://vercel.com)
+[![Site](https://img.shields.io/badge/site-globalbot.site-0330ef?style=flat-square&labelColor=0B0B0B)](https://globalbot.site)
+[![Bot](https://img.shields.io/badge/bot-globaloficial%2Fglobal-0330ef?style=flat-square&labelColor=0B0B0B&logo=github)](https://github.com/globaloficial/global)
+[![Vercel](https://img.shields.io/badge/Vercel-hospedagem-0330ef?style=flat-square&labelColor=0B0B0B&logo=vercel&logoColor=white)](https://vercel.com)
 
 <br>
 
@@ -100,9 +100,9 @@ global_site/
 
 | Uso | Cor |
 | --- | --- |
-| Oficial | ![#0330ef](https://img.shields.io/badge/-%230330ef-0330ef?style=flat) |
-| Fundo | ![#ffffff](https://img.shields.io/badge/-%23ffffff-ffffff?style=flat) |
-| Cartões | ![#f6f6f4](https://img.shields.io/badge/-%23f6f6f4-f6f6f4?style=flat) |
+| Oficial | ![#0330ef](https://img.shields.io/badge/-%230330ef-0330ef?style=flat-square) |
+| Fundo | ![#0B0B0B](https://img.shields.io/badge/-%230B0B0B-0B0B0B?style=flat-square) |
+| Cartões | ![#0F0F0F](https://img.shields.io/badge/-%230F0F0F-0F0F0F?style=flat-square) |
 
 </div>
 
