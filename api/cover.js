@@ -34,7 +34,7 @@ module.exports = async function handler(request, response) {
   } catch (error) {
     console.error('cover', error && error.stack ? error.stack : error);
     response.setHeader('Cache-Control', 'no-store');
-    response.redirect(302, 'https://globalbot.site/assets/og.png');
+    response.redirect(302, 'https://globalbot.site/assets/og.png?v=2');
   } finally {
     if (browser) await browser.close().catch(() => {});
   }
