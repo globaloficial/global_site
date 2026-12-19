@@ -1,0 +1,6 @@
+.erro{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px var(--pad) 64px}
+.erro__numero{display:flex;align-items:center;gap:.035em;font-size:clamp(108px,19vw,228px);font-weight:700;line-height:1;color:var(--accent)}
+.erro__numero img{width:.69em;height:.69em}
+.erro h1{font-size:clamp(32px,4vw,62px);line-height:1.06;letter-spacing:-.055em;margin:24px 0 14px}
+.erro p{max-width:42ch;color:var(--mute);font-size:clamp(16px,1.4vw,20px);text-wrap:balance}
+.erro .btn{margin-top:30px}

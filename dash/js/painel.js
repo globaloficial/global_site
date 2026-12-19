@@ -109,7 +109,7 @@ function editorLayout(layout, salvar) {
   atualizar();
   const nomes = ["$badge", "$plataform", "$nickname", "$username"];
   return el("details", { class: "editor" }, el("summary", {}, "Personalizar mensagem"),
-    el("p", { class: "muted" }, "Use $badge e $username no autor e $message na mensagem. Clique numa função para inserir no cursor."),
+    el("p", { class: "muted" }, "Use $badge e $nickname no autor e $message na mensagem. $username é opcional. Clique numa função para inserir no cursor."),
     campo("Autor", autor, nomes), campo("Mensagem", corpo, ["$message", "$servername", "$profile{Ver perfil}", ...nomes]),
     aviso, preview, el("p", { class: "muted" }, "Ficou com dúvidas? ",
       el("a", { href: "/docs/wiki/linguagem", target: "_blank", rel: "noopener" }, "Consulte a wiki da linguagem.")),

@@ -1,14 +1,9 @@
 [hidden]{display:none!important}
 :root{--soft:var(--accent);--surface:var(--card);--fg:var(--ink);--muted:var(--mute);--raised:var(--bg2)}
-:root[data-theme=dark]{color-scheme:dark;--bg:#101113;--bg2:#1b1c20;--ink:#f6f6f4;--mute:#bbbcc2;--dim:#9698a1;--line:#ffffff26;--card:#15161a;--n2:#23252a;--n3:#383941;--soft:#91abff}
-[data-theme=dark] :is(.stat b,.state.on,.lives em,.prev em,.badge--brand){color:var(--soft)}
-[data-theme=dark] .duser .av,[data-theme=dark] .savebar,[data-theme=dark] .savebar .btn{color:#121315}
-[data-theme=dark] .sel{filter:none;background-image:none;appearance:auto}
 .app button:disabled,.row:has(:disabled){opacity:.52;cursor:default}
 .app .btn--line,.btn--danger,.code,.ordem{color:var(--ink);background:var(--card);border:1px solid var(--line)}
 .app .btn--line:hover,.code:hover,.server:hover{border-color:var(--ink)}
 .app .btn--danger,.alert,#login-error{color:#c33135}
-[data-theme=dark] .btn--danger,[data-theme=dark] .alert{color:#ff9099}
 .toast--error{background:#ae292d}
 .toast{max-width:92vw;overflow-wrap:anywhere}
 .dmain,.app__banner,.dsrv__menu,.duser,.av{overflow-wrap:anywhere}

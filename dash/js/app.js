@@ -1,23 +1,3 @@
-function initTheme() {
-  const root = document.documentElement;
-
-  try {
-    const saved = localStorage.getItem("global-theme");
-    if (saved) root.dataset.theme = saved;
-  } catch {}
-
-  return () => {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem("global-theme", next);
-    } catch {}
-  };
-}
-
-const toggleTheme = initTheme();
-
 function parseRoute() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
 
@@ -48,7 +28,6 @@ function renderSide(route) {
     picker.setAttribute("aria-expanded", String(!menu.hidden));
     if (menu.hidden) return;
     mount(menu, el("button", { onclick: () => { location.hash = "#/"; menu.hidden = true; picker.setAttribute("aria-expanded", "false"); } }, "Seus servidores"));
-    if (matchMedia("(max-width:980px)").matches) menu.append(el("button", { onclick: toggleTheme }, "Alternar tema"), el("button", { onclick: () => logout.click() }, "Sair"));
     try {
       const { servidores } = await apiRequest("/dash/servidores");
       menu.append(...servidores.map(s => el("button", { onclick: () => {
@@ -75,7 +54,6 @@ function renderSide(route) {
     else nav.append(...TEAM_SECTIONS.map(item => navLink("#/equipe/" + item.id, item.icon, item.label, route.type === "team" && route.section === item.id)));
   }
   if (user.atualizacoes) nav.append(navLink("#/atualizacoes", "ri-megaphone-line", "Atualizações", route.type === "updates"));
-  const theme = el("button", { class: "iconbtn", "aria-label": "Alternar tema", onclick: toggleTheme }, icon("ri-contrast-2-line"));
   const logout = el("button", { class: "iconbtn", "aria-label": "Sair", onclick: async () => {
     if (logout.disabled || !descartar(false)) return;
     logout.disabled = true;
@@ -89,7 +67,7 @@ function renderSide(route) {
     showLogin();
   } }, icon("ri-logout-box-r-line"));
   const role = user.equipe ? "Equipe" : state.server?.permissoes.dono ? "Proprietário" : state.server?.permissoes.administrador ? "Administrador" : PLATFORM_LABEL[user.plataforma];
-  const account = el("div", { class: "duser" }, avatar(user), el("span", {}, el("strong", { "data-no-i18n": true }, user.nome), el("small", {}, role)), theme, logout);
+  const account = el("div", { class: "duser" }, avatar(user), el("span", {}, el("strong", { "data-no-i18n": true }, user.nome), el("small", {}, role)), logout);
   mount($("#side"), picker, menu, nav, account);
   const banner = $("#banner");
   banner.hidden = !server;
