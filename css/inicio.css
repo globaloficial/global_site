@@ -251,10 +251,6 @@ html.veil body>*:not(#veil):not(script){opacity:0}
 @media(prefers-reduced-motion:reduce){#veil img,#veil p{transition-duration:.01s}}
 .scene{z-index:2;position:absolute;inset:0;pointer-events:none;overflow:hidden;will-change:opacity}
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
-.scene .par{will-change:transform}
-.scene .e-pop{opacity:0;transform:scale(1.16);transform-box:fill-box;transform-origin:center;transition:transform 2.6s cubic-bezier(.22,1,.36,1),opacity 1.9s ease;transition-delay:var(--d,0s)}
-.hero.go .scene .e-pop{transform:none;opacity:1}
-.scene .nr{will-change:transform}
 
 .hero h1{opacity:0}
 .hero.go h1{animation:heroZoom 2.2s cubic-bezier(.22,1,.36,1) .5s both}
@@ -293,5 +289,3 @@ html.veil body>*:not(#veil):not(script){opacity:0}
 .nudge.on:hover .hint__t{animation:shine 2.8s cubic-bezier(.4,0,.2,1) infinite}
 @media(max-width:800px){.hero h1{font-size:clamp(50px,15vw,110px);max-width:10ch}.hint{padding:6px 6px 6px 24px;font-size:14px}.nudge{bottom:78px}}
 @media(max-width:800px){.ia.l,.ia.r{text-align:center}}
-.scene--back{z-index:0}
-.scene .pos .e-pop{transition-duration:2.6s}

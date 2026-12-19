@@ -12,22 +12,9 @@
 
   function initScene() {
     const host = $("#scene");
-    const back = $("#sceneb");
     const hero = $("#hero");
     const C = { ink: "#17181b", dk: "#2b2d33", md: "#4b4e57", lt: "#b9bac1", xl: "#e6e6ea", w: "#ffffff", b: "#0330ef" };
     const f = (n) => n.toFixed(1);
-
-    const screen = (x, y, w, h, rot, tilt, channel, lines, k = 1) => {
-      const hw = w / 2;
-      const hh = h / 2;
-      const rows = lines.map(([who, text], i) => {
-        const ry = -hh + 40 + i * 31;
-
-        return `<rect x="${f(-hw + 12)}" y="${f(ry)}" width="22" height="22" rx="7" fill="${C.b}"/><text x="${f(-hw + 23)}" y="${f(ry + 15)}" text-anchor="middle" font-size="11" font-weight="700" fill="${C.w}">${who[0].toUpperCase()}</text><rect x="${f(-hw + 42)}" y="${f(ry - 1)}" width="${who.length * 6 + 12}" height="11" rx="5.5" fill="${C.b}"/><text x="${f(-hw + 48)}" y="${f(ry + 7.6)}" font-size="8" font-weight="700" fill="${C.w}">${who}</text><text x="${f(-hw + 42)}" y="${f(ry + 21)}" font-size="10.5" font-weight="500" fill="${C.xl}">${text}</text>`;
-      }).join("");
-
-      return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k}) matrix(1 ${tilt} 0 1 0 0)"><rect x="${f(-hw + 9)}" y="${f(-hh + 9)}" width="${w}" height="${h}" rx="16" fill="${C.ink}" stroke="${C.ink}" stroke-width="1.4"/><rect x="${f(-hw)}" y="${f(-hh)}" width="${w}" height="${h}" rx="16" fill="${C.dk}" stroke="${C.ink}" stroke-width="1.4"/><rect x="${f(-hw)}" y="${f(-hh)}" width="${w}" height="26" rx="16" fill="${C.ink}"/><rect x="${f(-hw)}" y="${f(-hh + 14)}" width="${w}" height="12" fill="${C.ink}"/><circle cx="${f(-hw + 15)}" cy="${f(-hh + 13)}" r="4" fill="${C.b}"/><text x="${f(-hw + 26)}" y="${f(-hh + 17)}" font-size="10.5" font-weight="600" fill="${C.xl}">${channel}</text>${rows}<rect x="${f(-hw + 12)}" y="${f(hh - 24)}" width="${w - 24}" height="14" rx="7" fill="${C.ink}"/><circle cx="${f(hw - 19)}" cy="${f(hh - 17)}" r="5" fill="${C.b}"/></g>`;
-    };
 
     const iso = (x, y, z) => [(x - y) * 0.866, (x + y) * 0.5 - z];
 
@@ -72,54 +59,12 @@
 
     const sceneEls = `<g id="sa" opacity="0" visibility="hidden">${sceneA()}</g><g id="sb" opacity="0" visibility="hidden">${sceneB()}</g>`;
 
-    const stage = (inner, cls, delay) => `<g class="pos" data-slot="${cls}"><g class="nr" data-x="${cls === "l" ? -760 : 760}" data-y="260"><g class="e-pop" style="--d:${delay}s">${inner}</g></g></g>`;
-
-    const CHATS = {
-      pt: {
-        l: ["bate-papo", [["jota", "bom dia, galera"], ["mari", "bora conectar"], ["jota", "já entrei"], ["leo", "veio lá do Discord"], ["mari", "e do Stoat também"], ["jota", "que massa!"], ["leo", "bem-vindos"]]],
-        r: ["comunidade", [["lia", "oi pessoal!"], ["max", "bem-vinda"], ["lia", "vim pelo Global"], ["max", "aqui todo mundo fala"], ["lia", "que legal!"], ["bia", "chega mais"], ["max", "bora conversar"]]]
-      },
-      en: {
-        l: ["chat", [["jota", "good morning, all"], ["mari", "let's connect"], ["jota", "I'm in"], ["leo", "came from Discord"], ["mari", "and from Stoat too"], ["jota", "so cool!"], ["leo", "welcome all"]]],
-        r: ["community", [["lia", "hi everyone!"], ["max", "welcome!"], ["lia", "found you via Global"], ["max", "everyone talks here"], ["lia", "so cool!"], ["bia", "come on in"], ["max", "let's chat"]]]
-      },
-      es: {
-        l: ["charla", [["jota", "buenos días, a todos"], ["mari", "conectemos"], ["jota", "ya entré"], ["leo", "vino desde Discord"], ["mari", "y de Stoat también"], ["jota", "¡qué genial!"], ["leo", "bienvenidos"]]],
-        r: ["comunidad", [["lia", "¡hola a todos!"], ["max", "¡bienvenida!"], ["lia", "llegué por Global"], ["max", "aquí todos hablan"], ["lia", "¡qué genial!"], ["bia", "pasen, pasen"], ["max", "a conversar"]]]
-      }
-    };
-
-    const chatLang = () => {
-      const code = lang().toLowerCase().slice(0, 2);
-
-      return CHATS[code] ? code : "pt";
-    };
-
-    const drawChats = () => {
-      const set = CHATS[chatLang()];
-
-      document.querySelectorAll('[data-chat="l"]').forEach((el) => { el.innerHTML = screen(0, 0, 200, 420, -7, -0.1, set.l[0], set.l[1], 1.5); });
-      document.querySelectorAll('[data-chat="r"]').forEach((el) => { el.innerHTML = screen(0, 0, 200, 420, 14, 0.12, set.r[0], set.r[1], 1.7); });
-    };
-
-    host.innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><clipPath id="tipclip"><rect id="tiprect" x="-2000" y="-2000" width="5440" height="2400"/></clipPath></defs><g id="zm">${sceneEls}${stage('<g data-chat="l"></g>', "l", 0.5)}<g clip-path="url(#tipclip)">${stage('<g data-chat="r"></g>', "rf", 0.9)}</g></g></svg>`;
-    back.innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="zmb">${stage('<g data-chat="r"></g>', "rb", 0.9)}</g></svg>`;
-
-    drawChats();
-    document.addEventListener("i18n:change", drawChats);
-
-    const zms = [host.querySelector("#zm"), back.querySelector("#zmb")];
+    host.innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="zm">${sceneEls}</g></svg>`;
+    const zoomGroup = host.querySelector("#zm");
     const sa = host.querySelector("#sa");
     const sb = host.querySelector("#sb");
-    const tip = host.querySelector("#tiprect");
-    const slots = {
-      l: [...document.querySelectorAll('.pos[data-slot="l"]')],
-      r: [...document.querySelectorAll('.pos[data-slot="rf"], .pos[data-slot="rb"]')]
-    };
-    const nears = [...document.querySelectorAll("#scene .nr, #sceneb .nr")];
     const words = [...document.querySelectorAll("#intro .iw")].map((el) => ({ el, r: el.dataset.r.split(",").map(Number), o: el.dataset.o.split(",").map(Number) }));
     const view = { vw: 1440, vh: 900, narrow: false };
-    const mix = (a, b, t) => a + (b - a) * t;
     let progress = 0;
 
     const measureView = () => {
@@ -130,15 +75,6 @@
       view.vw = w / s;
       view.vh = h / s;
       view.narrow = w < 800;
-
-      const grow = view.narrow ? 0.55 : Math.min(1, view.vw / 1440 + 0.15);
-      const wide = Math.min(1, view.vw / 1440);
-      const left = view.narrow ? [720 - view.vw * 0.2, 450 + view.vh * 0.1 + 300] : [720 - 530 * wide, 755];
-      const right = view.narrow ? [720 + view.vw * 0.2, 450 + view.vh * 0.1 + 330] : [720 + 344 * wide, 743];
-
-      slots.l.forEach((el) => el.setAttribute("transform", `translate(${f(left[0])} ${f(left[1])}) scale(${grow.toFixed(3)})`));
-      slots.r.forEach((el) => el.setAttribute("transform", `translate(${f(right[0])} ${f(right[1])}) scale(${grow.toFixed(3)})`));
-      tip.setAttribute("height", String(2000 + (view.narrow ? 448 : 408)));
     };
 
     const place = (p) => {
@@ -162,13 +98,7 @@
 
       const zoom = 1 + smooth(p, 0.04, 0.22) * 0.1;
 
-      zms.forEach((el) => el.setAttribute("transform", `translate(720 450) scale(${zoom.toFixed(4)}) translate(-720 -450)`));
-
-      const away = smooth(p, 0.06, 0.24);
-
-      nears.forEach((el) => {
-        el.style.transform = `translate(${(Number(el.dataset.x) * away).toFixed(1)}px,${(Number(el.dataset.y) * away).toFixed(1)}px)`;
-      });
+      zoomGroup.setAttribute("transform", `translate(720 450) scale(${zoom.toFixed(4)}) translate(-720 -450)`);
 
       words.forEach(({ el, r, o }) => {
         const inn = smooth(p, r[0], r[1]);
@@ -187,7 +117,6 @@
 
         progress = p;
         host.style.opacity = fade;
-        back.style.opacity = fade;
         place(p);
       }
     };

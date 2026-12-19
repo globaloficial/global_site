@@ -695,10 +695,6 @@ window.I18N_DATA = {
 "Changes saved",
 "Cambios guardados"
 ],
-"Alternar tema": [
-"Toggle theme",
-"Cambiar tema"
-],
 "Aparece no rodapé das mensagens em embed.": [
 "Appears in the footer of embed messages.",
 "Aparece en el pie de los mensajes en embed."
