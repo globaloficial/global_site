@@ -249,6 +249,10 @@ html.veil body>*:not(#veil):not(script){opacity:0}
 #veil.in p{opacity:1}
 #veil.out img,#veil.out p{opacity:0;transform:scale(1.04);transition:opacity .5s ease,transform .6s ease;transition-delay:0s}
 @media(prefers-reduced-motion:reduce){#veil img,#veil p{transition-duration:.01s}}
+.cubos{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.cubos canvas{display:block;width:100%;height:100%}
+.cubos>div{position:absolute;width:100px;height:100px}
+.cubos>div>div{position:absolute;inset:0;border:1px solid #b8cdff;border-radius:8px;background:linear-gradient(135deg,#dce6ff77,#0330ef88);box-shadow:inset 0 0 6px #0330ef70}
 .scene{z-index:2;position:absolute;inset:0;pointer-events:none;overflow:hidden;will-change:opacity}
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 
@@ -278,8 +282,6 @@ html.veil body>*:not(#veil):not(script){opacity:0}
 @media(max-width:800px){.ia{left:0;right:0;margin:0 auto;max-width:18ch;text-align:center;font-size:21px}.ia.l{top:15%}.ia.r{top:auto;bottom:15%}.ib{left:var(--pad);right:var(--pad);top:auto;bottom:8%;max-width:none;margin:0;text-align:center}.ib h2{font-size:30px}}
 @media(max-width:700px){.scene svg{left:-8%;width:116%}}
 @media(prefers-reduced-motion:reduce){.hero h1{opacity:1}.hero.go h1{animation:none}.hint{transition:none}.hint.on .hint__t{animation:none}}
-.scene .msg{animation:msg 3.2s ease-in-out infinite;opacity:0}
-@keyframes msg{0%{opacity:0;transform:translate(0,0)}14%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(164px,95px)}}
 .scene .cable{animation:cable 1.6s linear infinite}
 @keyframes cable{to{stroke-dashoffset:-13}}
 .nudge{position:fixed;left:50%;bottom:34px;z-index:60;margin:0;opacity:0;transform:translate(-50%,24px);pointer-events:none;box-shadow:0 10px 40px rgba(23,24,27,.12);transition:opacity .9s var(--ease),transform .9s var(--ease)}
@@ -287,5 +289,5 @@ html.veil body>*:not(#veil):not(script){opacity:0}
 .nudge.on:hover{transform:translate(-50%,0) scale(1.08)}
 .nudge.on .hint__t{animation:shine 5s cubic-bezier(.4,0,.2,1) .6s infinite}
 .nudge.on:hover .hint__t{animation:shine 2.8s cubic-bezier(.4,0,.2,1) infinite}
-@media(max-width:800px){.hero h1{font-size:clamp(50px,15vw,110px);max-width:10ch}.hint{padding:6px 6px 6px 24px;font-size:14px}.nudge{bottom:78px}}
+@media(max-width:800px){.hero h1{font-size:min(14vw,110px);max-width:10ch}.hint{padding:6px 6px 6px 24px;font-size:14px}.nudge{bottom:78px}}
 @media(max-width:800px){.ia.l,.ia.r{text-align:center}}

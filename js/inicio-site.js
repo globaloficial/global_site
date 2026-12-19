@@ -27,19 +27,7 @@
     };
 
     const WHITE = [C.w, C.xl, C.lt];
-    const GREY = [C.md, C.dk, C.ink];
     const BLU = ["#3a59ff", C.b, "#0220b0"];
-    const lane = (i) => -75 + i * 75;
-
-    const sceneA = () => {
-      const msgs = [0, 1, 2].map((i) => {
-        return `<g class="msg" style="animation-delay:${i * 0.9}s">${box(-95, lane(i) - 8, 24, 60, 16, 9, WHITE)}</g>`;
-      }).join("");
-      const targets = [0, 1, 2].map((i) => box(110, lane(i) - 24, 24, 48, 48, 44, GREY)).join("");
-
-      return `${box(-210, -125, 0, 420, 250, 24, WHITE)}${box(-190, -45, 24, 90, 90, 92, BLU)}${targets}${msgs}`;
-    };
-
     const sceneB = () => {
       const tiles = [["fluxer", -205, 35], ["discord", 120, -165], ["stoat", -40, 85]];
       const lines = tiles.map(([, tx, ty]) => {
@@ -57,11 +45,7 @@
       return `${box(-215, -170, 0, 430, 340, 20, WHITE)}${lines}${slabs}${box(-40, -40, 20, 80, 80, 90, BLU)}`;
     };
 
-    const sceneEls = `<g id="sa" opacity="0" visibility="hidden">${sceneA()}</g><g id="sb" opacity="0" visibility="hidden">${sceneB()}</g>`;
-
-    host.innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="zm">${sceneEls}</g></svg>`;
-    const zoomGroup = host.querySelector("#zm");
-    const sa = host.querySelector("#sa");
+    host.innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(720 450) scale(1.1) translate(-720 -450)"><g id="sb" opacity="0">${sceneB()}</g></g></svg>`;
     const sb = host.querySelector("#sb");
     const words = [...document.querySelectorAll("#intro .iw")].map((el) => ({ el, r: el.dataset.r.split(",").map(Number), o: el.dataset.o.split(",").map(Number) }));
     const view = { vw: 1440, vh: 900, narrow: false };
@@ -78,27 +62,16 @@
     };
 
     const place = (p) => {
-      const inA = smooth(p, 0.2, 0.3);
-      const outA = smooth(p, 0.5, 0.56);
       const inB = smooth(p, 0.58, 0.66);
       const outB = smooth(p, 0.79, 0.85);
-      const k = view.narrow ? 0.5 : 0.88;
       const kb = view.narrow ? 0.56 : 0.76;
       const bx = view.narrow ? 720 : 720 + view.vw * 0.25;
       const by = view.narrow ? 450 - view.vh * 0.16 : 450;
-      const oa = inA * (1 - outA);
       const ob = inB * (1 - outB);
 
-      sa.setAttribute("opacity", oa.toFixed(3));
-      sa.setAttribute("visibility", oa > 0.002 ? "visible" : "hidden");
-      sa.setAttribute("transform", `translate(720 ${f(450 + (1 - inA) * 50 - outA * 40)}) scale(${(k * (0.86 + inA * 0.14) * (1 + outA * 0.08)).toFixed(3)})`);
       sb.setAttribute("opacity", ob.toFixed(3));
       sb.setAttribute("visibility", ob > 0.002 ? "visible" : "hidden");
       sb.setAttribute("transform", `translate(${f(bx)} ${f(by + (1 - inB) * 50 - outB * 40)}) scale(${(kb * (0.86 + inB * 0.14) * (1 + outB * 0.08)).toFixed(3)})`);
-
-      const zoom = 1 + smooth(p, 0.04, 0.22) * 0.1;
-
-      zoomGroup.setAttribute("transform", `translate(720 450) scale(${zoom.toFixed(4)}) translate(-720 -450)`);
 
       words.forEach(({ el, r, o }) => {
         const inn = smooth(p, r[0], r[1]);
@@ -377,6 +350,7 @@
   function initScroll() {
     const hero = $("#hero");
     const copy = $("#hero-copy");
+    const cubes = window.initCubes?.($("#cubos"), $("h1", copy), smooth);
     const strip = $("#strip");
     const flow = $("#flow");
     const flowHead = $("#flow-head");
@@ -429,6 +403,7 @@
       const p = clamp((y - heroTop) / heroSpan);
       const out = smooth(p, 0.03, 0.15);
 
+      cubes?.(p, out);
       if (window.__scene) window.__scene.setScroll(p);
       copy.style.opacity = (1 - out).toFixed(3);
       copy.style.transform = `scale(${(1 + out * 0.42).toFixed(3)})`;
