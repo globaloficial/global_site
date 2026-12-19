@@ -149,6 +149,11 @@
       "permanent": true
     },
     {
+      "source": "/painel",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
       "source": "/painel/app",
       "destination": "/dashboard",
       "permanent": true

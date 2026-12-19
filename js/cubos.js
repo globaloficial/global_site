@@ -203,7 +203,7 @@
     let visibility = motion.matches ? 1 : 0;
 
     function request() {
-      if (!frame && progress < 0.56 && !document.hidden) frame = requestAnimationFrame(paint);
+      if (!frame && progress < 0.85 && !document.hidden) frame = requestAnimationFrame(paint);
     }
 
     function resize() {
@@ -215,7 +215,7 @@
 
     function paint(now) {
       frame = 0;
-      if (progress >= 0.56 || document.hidden || !width || !height) return;
+      if (progress >= 0.85 || document.hidden || !width || !height) return;
       if (!motion.matches) {
         request();
         if (now - last < 1000 / 60 - 1) return;
@@ -225,6 +225,8 @@
       const narrow = width <= 800 && height > width;
       const unit = narrow ? Math.min(width / 390, height / 760) : Math.min(width / 1280, height / 680, 1.45);
       const move = smooth(progress, 0.005, 0.25);
+      const shift = smooth(progress, 0.50, 0.66);
+      const mobile = width <= 800;
       if (visibility < 1) visibility = Number(getComputedStyle(title).opacity);
       renderer.start?.(width, height, fade, visibility);
 
@@ -243,6 +245,10 @@
           x += (width / 2 + 11 * d * drift - x) * move;
           y += (height / 2 + (18 * h - 6) * drift - y) * move;
           r += ((narrow ? 72 : 119) * unit - r) * move;
+          const target = mobile ? Math.min(width * 0.16, height * 0.105) : Math.min(width * 0.083, height * 0.143, 146);
+          x += (mobile ? 0 : width * 0.225) * shift;
+          y -= height * (mobile ? (height <= 640 ? 0.27 : 0.225) : 0.10) * shift;
+          r += (target - r) * shift;
         } else {
           x += move * (x - width / 2) * 1.35;
           y += move * (y - height * 0.46) * 2.5;
@@ -250,7 +256,7 @@
           r *= 1 + 0.28 * move;
         }
         const tilt = a + 0.24 * h - 0.08 * move;
-        const turn = b + 0.25 * d + 0.28 * move;
+        const turn = b + 0.25 * d + 0.28 * move + shift * 1.1;
         const roll = c + 0.15 * Math.sin(2 * phase) - 0.26 * move;
         const ca = Math.cos(tilt), cb = Math.cos(turn), cc = Math.cos(roll);
         const sa = Math.sin(tilt), sb = Math.sin(turn), sc = Math.sin(roll);
@@ -278,7 +284,7 @@
     return (p, out) => {
       progress = p;
       fade = out;
-      layer.style.opacity = 1 - smooth(p, 0.5, 0.56);
+      layer.style.opacity = 1 - smooth(p, 0.79, 0.85);
       request();
     };
   };
