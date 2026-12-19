@@ -23,7 +23,7 @@
     const link = document.createElement("a");
 
     link.className = "upd";
-    link.href = `#/${item.numero}`;
+    link.href = `/blog/${item.numero}`;
     link.dataset.tag = item.tag;
     link.dataset.fx = "";
     link.innerHTML = `<div class="upd__cover"><div class="thumb"><img class="thumb__i" src="${ICON}" alt="" width="64" height="64"><span class="thumb__k">${esc(tagName(data, item.tag))}</span><strong class="thumb__t">${esc(item.titulo)}</strong><p class="thumb__d">${esc(item.descricao)}</p><div class="thumb__f"><span data-no-i18n>Global</span><span data-no-i18n>globalbot.site</span></div></div></div><div class="upd__meta"><div class="upd__tag">${esc(tagName(data, item.tag))}</div><div class="upd__date" data-ms="${item.data}">${date(item.data)}</div></div>`;
@@ -105,7 +105,7 @@
   const showList = async () => {
     $("#art-view").hidden = true;
     $("#list-view").hidden = false;
-    document.title = "Atualizações · Global";
+    document.title = tr("Atualizações");
 
     const grid = $("#ugrid");
     const filters = $("#filters");
@@ -162,8 +162,8 @@
         load()
       ]);
 
-      document.title = `${item.titulo} · Atualizações · Global`;
-      holder.innerHTML = `<a class="btn btn--ghost btn--sm art__back" href="#/">${esc(tr("Todas as atualizações"))}</a><header class="art__head"><span class="upd__tag">${esc(tagName(data, item.tag))}</span><h1>${esc(item.titulo)}</h1><div class="upd__date" data-ms="${item.data}">${date(item.data)}</div><p class="art__lead">${esc(item.descricao)}</p></header><div class="art__body"></div>`;
+      document.title = item.titulo;
+      holder.innerHTML = `<a class="btn btn--ghost btn--sm art__back" href="/atualizacoes">${esc(tr("Todas as atualizações"))}</a><header class="art__head"><span class="upd__tag">${esc(tagName(data, item.tag))}</span><h1>${esc(item.titulo)}</h1><div class="upd__date" data-ms="${item.data}">${date(item.data)}</div><p class="art__lead">${esc(item.descricao)}</p></header><div class="art__body"></div>`;
       if (item.imagem) {
         const capa = new Image();
         capa.alt = item.titulo;
@@ -184,7 +184,7 @@
         const nav = document.createElement("nav");
 
         nav.className = "art__nav";
-        nav.innerHTML = `${older ? `<a href="#/${older.numero}"><small>${esc(tr("Anterior"))}</small><span>${esc(older.titulo)}</span></a>` : "<span></span>"}${newer ? `<a href="#/${newer.numero}"><small>${esc(tr("Próxima"))}</small><span>${esc(newer.titulo)}</span></a>` : ""}`;
+        nav.innerHTML = `${older ? `<a href="/blog/${older.numero}"><small>${esc(tr("Anterior"))}</small><span>${esc(older.titulo)}</span></a>` : "<span></span>"}${newer ? `<a href="/blog/${newer.numero}"><small>${esc(tr("Próxima"))}</small><span>${esc(newer.titulo)}</span></a>` : ""}`;
         holder.append(nav);
       }
     } catch {
@@ -193,8 +193,12 @@
   };
 
   const route = () => {
-    const match = /^#\/(\d+)/.exec(location.hash || location.pathname.replace("/blog/", "#/"));
-
+    const legacy = /^#\/(\d+)$/.exec(location.hash);
+    if (legacy) {
+      location.replace(`/blog/${legacy[1]}`);
+      return;
+    }
+    const match = /^\/blog\/(\d+)\/?$/.exec(location.pathname);
     if (match) showArticle(Number(match[1]));
     else showList();
   };
