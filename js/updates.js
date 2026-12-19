@@ -1,5 +1,5 @@
 (function () {
-  var API = 'https://api.globalbot.site/updates';
+  var API = '/api/updates';
   var ACCENTS = {
     novidade: '#2a4dff',
     melhoria: '#14b8a6',

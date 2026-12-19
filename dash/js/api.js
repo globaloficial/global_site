@@ -1,4 +1,4 @@
-const API_URL = "https://api.globalbot.site";
+const API_URL = "/api";
 
 class ApiError extends Error {
   constructor(status, message) {

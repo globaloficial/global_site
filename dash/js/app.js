@@ -21,7 +21,8 @@ const toggleTheme = initTheme();
 function parseRoute() {
   const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
 
-  if (parts[0] === "s" && parts[1] && parts[2]) return { type: "server", plataforma: parts[1], id: parts[2], section: parts[3] || "" };
+  if (parts[0] === "perfil") return { type: "perfil" };
+  if (parts[0] === "s" && ["discord", "fluxer", "stoat"].includes(parts[1]) && /^[A-Z0-9]{1,26}$/.test(parts[2] || "")) return { type: "server", plataforma: parts[1], id: parts[2], section: parts[3] || "" };
   if (parts[0] === "atualizacoes") return { type: "updates" };
   if (parts[0] === "equipe") return { type: "team", section: parts[1] || "servidores" };
   return { type: "servers" };
@@ -50,6 +51,8 @@ function renderSide(route) {
     nav.append(el("p", { class: "nav__label" }, "Painel"), navLink("#/", "ri-server-line", "Seus servidores", route.type === "servers"));
   }
 
+  nav.append(navLink("#/perfil", "ri-user-line", "Contas e badges", route.type === "perfil"));
+
   if (user.equipe) {
     nav.append(
       el("p", { class: "nav__label" }, "Equipe"),
@@ -66,12 +69,15 @@ function renderSide(route) {
 
   const theme = el("button", { class: "iconbtn", type: "button", "aria-label": "Alternar tema", onclick: toggleTheme }, icon("ri-contrast-2-line"));
   const logout = el("button", { class: "iconbtn", type: "button", "aria-label": "Sair", onclick: async () => {
+    ++state.token;
+    state.server = null;
+    mount($("#view"));
     await Session.logout();
     start();
   } }, icon("ri-logout-box-r-line"));
 
   mount(side, 
-    el("a", { class: "side__logo", href: "#/", "aria-label": "Global — painel" }, el("img", { src: "assets/wordmark.svg", alt: "", width: "1920", height: "1157" })),
+    el("a", { class: "side__logo", href: "#/", "aria-label": "Global — painel" }, el("img", { src: "/assets/wordmark.svg", alt: "", width: "1920", height: "1157" })),
     nav,
     el("div", { class: "side__user" },
       avatar(user, "avatar--small"),
@@ -120,11 +126,14 @@ async function renderRoute() {
     if (!(await loadServer(route, token))) return;
     renderSide(route);
     document.title = `${state.server.servidor.nome} — Painel do Global`;
-    (SERVER_PAGES[route.section] || pageOverview)(view, token);
+    const page = Object.hasOwn(SERVER_PAGES, route.section) ? SERVER_PAGES[route.section] : pageOverview;
+    page(view, token);
     return;
   }
 
   renderSide(route);
+
+  if (route.type === "perfil") return pagePerfil(view, token);
 
   if (route.type === "updates") {
     if (!Session.user.atualizacoes) {
@@ -141,6 +150,7 @@ async function renderRoute() {
       return;
     }
     document.title = "Equipe — Painel do Global";
+    if (route.section === "chat") return pageChat(view, token);
     if (route.section === "filtro") return pageTeamFilter(view, token);
     if (route.section === "bloqueios") return pageTeamBlocks(view, token);
     return pageServers(view, token, true);
@@ -161,6 +171,7 @@ function closeMenu() {
 }
 
 function showLogin() {
+  mount($("#side"));
   $("#shell").hidden = true;
   $("#login").hidden = false;
   $$("[data-login]").forEach((link) => {
@@ -186,6 +197,7 @@ function init() {
   const status = params.get("login");
 
   if (status) history.replaceState(null, "", location.pathname + location.hash);
+  if (status === "erro") toast("Não foi possível confirmar a conta.", "error");
   if (status === "erro") $("#login-error").textContent = "Não foi possível concluir o login. Tente novamente.";
   if (status === "indisponivel") $("#login-error").textContent = "O login está indisponível no momento.";
 

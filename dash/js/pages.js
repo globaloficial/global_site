@@ -34,6 +34,7 @@ const SERVER_SECTIONS = [
 ];
 
 const TEAM_SECTIONS = [
+  { id: "chat", label: "Chat ao vivo", icon: "ri-live-line" },
   { id: "servidores", label: "Todos os servidores", icon: "ri-server-line" },
   { id: "filtro", label: "Filtro global", icon: "ri-filter-3-line" },
   { id: "bloqueios", label: "Bloqueios", icon: "ri-forbid-2-line" }
@@ -62,6 +63,7 @@ async function saveServer(body) {
 }
 
 function formatValue(campo, valor) {
+  if (campo === "layout" || campo === "ponte:layout") return valor ? "personalizado" : "padrão";
   if (valor === null || valor === undefined) return campo === "canalId" ? "nenhum" : "padrão";
   if (typeof valor === "boolean") return valor ? "ligado" : "desligado";
   if (campo === "canalId") {
@@ -162,6 +164,8 @@ function pageOverview(view, token) {
   const canal = canais.find((item) => item.id === config.canalId);
   const logs = el("ul", { class: "logs" });
 
+  const numeros = el("div", { class: "stack" });
+  metricas(numeros, token);
   fillLogs(logs, 5, token);
 
   mount(view, 
@@ -173,6 +177,7 @@ function pageOverview(view, token) {
       statCard("ri-send-plane-line", "Modo de envio", config.modoEnvio === "webhook" ? "Webhook" : "Embed"),
       statCard("ri-shield-check-line", "Filtros", [config.filtrarPalavroes && "Palavrões", config.filtrarLinks && "Links"].filter(Boolean).join(" e ") || "Nenhum")
     ),
+    numeros,
     card("Atalhos", "Ajustes mais usados.",
       el("div", { class: "shortcuts" },
         el("a", { class: "btn btn--line", href: `${serverBase()}/conexao` }, icon("ri-global-line"), "Conexão Global"),
@@ -299,6 +304,7 @@ function pageMessages(view) {
         onChange: (value) => saveServer({ mostrarIcone: value })
       })
     ),
+    permissoes.dono ? card("Formato das mensagens", "Personalize o que chega a este servidor.", editorLayout(config.layout, layout => saveServer({ layout }))) : null,
     permissoes.equipe ? card("Cor das mensagens", "Área da equipe: cor usada nas mensagens deste servidor.",
       el("div", { class: "field" }, color,
         el("button", { class: "btn btn--fill", type: "button", onclick: () => saveServer({ cor: color.value }) }, "Salvar cor"),
@@ -488,6 +494,7 @@ function bridgeCard(ponte, run, base, limites) {
       ),
       owner
     ),
+    ponte.editarLayout ? editorLayout(ponte.layout, layout => run(() => apiRequest(`${base}/${ponte.codigo}`, { method: "PATCH", body: { layout } }), "Layout da ponte salvo")) : null,
     el("ul", { class: "members" }, ...ponte.participantes.map((p) => participantRow(ponte, p, run, base)))
   );
 }

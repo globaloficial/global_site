@@ -1,0 +1,37 @@
+:root { --font-title:"DM Sans",Arial,sans-serif; --serif:var(--font-title) }
+:root[data-theme="light"] { --bg:#fff; --raised:#f6f6f4; --fg:#121315; --muted:#5b5d62; --line:#e4e4e2; --outline:#d5d6da; --brand-soft:#eef2ff }
+body { font-family:var(--font-title); background:var(--bg); color:var(--fg) }
+body::before,.cursor-glow,.login__card::before,.card::before { display:none }
+.side { overflow-y:auto }
+.side,.card,.server,.login__card,.stat,.mode,.bridge { background:var(--surface); border:1px solid var(--line); box-shadow:none; backdrop-filter:none }
+.side { border-width:0 1px 0 0 }
+.card,.server,.login__card,.stat { border-radius:24px }
+.btn,.nav__link,.ordem,.selo { border-radius:999px; font-weight:600; box-shadow:none }
+.btn--fill,.nav__link.is-active,.switch[aria-checked="true"] { background:#0330ef;color:white }
+.stat { background:var(--raised); border:none; min-width:0 }
+.stat__value { color:var(--soft); overflow-wrap:anywhere }
+.login__logo { animation:none }
+.pagehead__title,.login__title { letter-spacing:-.055em }
+.linha,.pessoa,.acoes { display:flex; align-items:center; flex-wrap:wrap; gap:10px; overflow-wrap:anywhere }
+.linha { padding:12px 0; border-bottom:1px solid var(--line) }
+.linha>span:first-child { flex:1; min-width:90px }
+.ordem { cursor:pointer; width:34px; height:34px; color:var(--fg); background:var(--surface); border:1px solid var(--line); font-size:18px }
+.ordem:disabled { opacity:.3; cursor:default }
+.ordem:enabled:hover { color:var(--soft); border-color:currentColor }
+.selo { padding:9px 15px; border:1px solid #ddd; background:#fff; color:#121315 }
+.selo.azul { color:white; background:#0330ef; border-color:#0330ef }
+.amostra { background:var(--raised); padding:20px; border-radius:18px; overflow-wrap:anywhere; line-height:1.65 }
+.metadados,.mensagem small { color:var(--muted); font-size:.9rem }
+summary { cursor:pointer; font-weight:650; color:var(--soft) }
+.editor>*+*,.acoes,.mensagem details,.mensagem details>*+*,.pessoa,.corpo { margin-top:14px }
+.corpo { white-space:pre-wrap; overflow-wrap:anywhere }
+.semana { display:grid; grid-template-columns:repeat(7,1fr); gap:clamp(3px,1.5vw,20px); align-items:end; min-height:165px; text-align:center }
+.semana i { display:block; border-radius:10px 10px 4px 4px; background:var(--outline); min-height:3px; margin:8px 0 }
+.semana div:last-child i { background:var(--brand) }
+.semana span,.semana strong { font-size:clamp(10px,1.3vw,15px); color:var(--muted) }
+@media(max-width:640px) {
+  .card,.stat { padding:16px; border-radius:18px }
+  .linha { gap:6px }
+  .linha .btn { font-size:12px; padding:7px 10px }
+  .acoes .btn { width:auto }
+}
