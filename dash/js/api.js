@@ -9,13 +9,14 @@ class ApiError extends Error {
 
 async function apiRequest(path, { method = "GET", body } = {}) {
   let response;
+  const arquivo = body instanceof FormData;
 
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       credentials: "include",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined
+      headers: body && !arquivo ? { "Content-Type": "application/json" } : undefined,
+      body: arquivo ? body : JSON.stringify(body)
     });
   } catch {
     throw new ApiError(0, "Não foi possível falar com o servidor. Tente novamente em instantes.");

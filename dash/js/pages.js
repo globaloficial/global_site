@@ -553,16 +553,17 @@ function loadImageFile(file) {
 
     image.onload = () => {
       URL.revokeObjectURL(url);
-      const scale = Math.min(1, 1600 / image.naturalWidth);
+      const scale = Math.min(1, 1200 / image.naturalWidth, 1200 / image.naturalHeight);
       const canvas = document.createElement("canvas");
 
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
 
-      let data = canvas.toDataURL("image/webp", 0.88);
-      if (!data.startsWith("data:image/webp")) data = canvas.toDataURL("image/jpeg", 0.88);
-      resolve(data);
+      canvas.toBlob(blob => {
+        if (!blob || blob.size > 2.5 * 1024 * 1024) return reject(new Error("Use uma capa de até 2,5 MB."));
+        resolve(blob);
+      }, "image/png");
     };
 
     image.onerror = () => {
@@ -619,9 +620,10 @@ async function pageUpdates(view, token) {
     tag.value = editing ? editing.tag : data.tags[0].id;
 
     const drawPreview = () => {
-      const source = pendingImage || (!removeImage && editing && editing.imagem);
+      const source = pendingImage ? URL.createObjectURL(pendingImage) : !removeImage && editing && editing.imagem;
+      const liberar = pendingImage ? () => URL.revokeObjectURL(source) : null;
       mount(preview, source
-        ? el("img", { src: source, alt: "" })
+        ? el("img", { src: source, alt: "", onload: liberar, onerror: liberar })
         : el("div", { class: "upd-preview__empty" }, icon("ri-image-line"), el("span", {}, "Sem imagem: o site cria uma capa automática com título, descrição, tag e número do post."))
       );
     };
@@ -659,12 +661,17 @@ async function pageUpdates(view, token) {
         data: date.value,
         publicado: published
       };
-      if (pendingImage) payload.imagem = pendingImage;
+      let body = payload;
+      if (pendingImage) {
+        body = new FormData();
+        body.append("dados", JSON.stringify(payload));
+        body.append("imagem", pendingImage, "capa.png");
+      }
       if (removeImage && editing) payload.removerImagem = true;
 
       save.disabled = true;
       try {
-        await apiRequest(editing ? `/dash/atualizacoes/${editing.numero}` : "/dash/atualizacoes", { method: editing ? "PATCH" : "POST", body: payload });
+        await apiRequest(editing ? `/dash/atualizacoes/${editing.numero}` : "/dash/atualizacoes", { method: editing ? "PATCH" : "POST", body });
         toast(editing ? "Atualização salva" : "Atualização publicada");
         editing = null;
         pendingImage = null;
