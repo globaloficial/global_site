@@ -22,6 +22,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/inicio.css">
+<link rel="stylesheet" href="/css/menu.css">
+<script defer src="/js/menu.js"></script>
 </head>
 <body>
 <div id="veil" aria-hidden="true"><img data-plat="earth" alt="" width="88" height="88"><p><span data-no-i18n>Global</span>, <span>um projeto brasileiro</span>, <span>por</span> <span data-no-i18n>xMqR</span>.</p></div>
@@ -47,7 +49,11 @@
 <section class="hero" id="hero">
   <div class="pin">
     <div class="cubos" id="cubos" aria-hidden="true"></div>
-    <div class="scene" id="scene" aria-hidden="true"></div>
+    <div class="scene" id="scene" aria-hidden="true">
+      <span><img data-plat="discord" alt=""></span>
+      <span><img data-plat="stoat" alt=""></span>
+      <span><img data-plat="fluxer" alt=""></span>
+    </div>
     <div class="hero__copy" id="hero-copy">
       <h1>Conectamos comunidades</h1>
       <button class="hint" id="hint" type="button"><span class="hint__t">Role para explorar</span><span class="hint__i"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 16.172L18.364 10.808L19.778 12.222L12 20L4.222 12.222L5.636 10.808L11 16.172V4H13V16.172Z"/></svg></span></button>
@@ -147,7 +153,7 @@
     <div class="minis">
       <a class="mini" href="/comandos"><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><h3>Enquetes</h3><p>Crie votações enviadas a todos os servidores conectados.</p></a>
       <a class="mini" href="/estatisticas"><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9"/></svg></span><h3>Estatísticas</h3><p>Rankings de membros e servidores dos últimos 7 dias.</p></a>
-      <a class="mini" href="/painel"><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM3 12h5M16 12h5"/></svg></span><h3>Webhook</h3><p>Mensagens com o nome e o avatar de quem escreve.</p></a>
+      <a class="mini" href="/dashboard"><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM3 12h5M16 12h5"/></svg></span><h3>Webhook</h3><p>Mensagens com o nome e o avatar de quem escreve.</p></a>
       <a class="mini" href="/comandos"><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20a7 7 0 0 1 14 0"/></svg></span><h3>Perfis</h3><p>Cada mensagem leva ao perfil de quem escreveu.</p></a>
       <a class="mini" href="/parceiros"><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM15 20a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg></span><h3>Parceiros</h3><p>Comunidades que já fazem parte da rede.</p></a>
       <a class="mini" href="/atualizacoes"><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16ZM10 21h4"/></svg></span><h3>Atualizações</h3><p>Novidades e mudanças no blog do Global.</p></a>
@@ -209,7 +215,7 @@
       <p>Um chat global entre servidores, com pontes, painel e moderação. Grátis e de código aberto.</p>
     </div>
     <nav class="foot__col" aria-label="Produto"><h5>01 / Produto</h5><a href="/">Início</a><a href="/comandos">Comandos</a><a href="/estatisticas">Estatísticas</a><a href="/parceiros">Parceiros</a><a href="/atualizacoes">Atualizações</a></nav>
-    <nav class="foot__col" aria-label="Referência"><h5>02 / Referência</h5><a href="/docs">Docs</a><a href="/suporte">Suporte</a><a href="/painel">Painel</a></nav>
+    <nav class="foot__col" aria-label="Referência"><h5>02 / Referência</h5><a href="/docs">Docs</a><a href="/suporte">Suporte</a><a href="/dashboard">Painel</a></nav>
     <nav class="foot__col" aria-label="Comunidade"><h5>03 / Comunidade</h5><a href="https://fluxer.gg/hDYAW1OU">Servidor de Suporte</a><a href="https://github.com/globaloficial/global">GitHub</a><a href="https://fluxerlist.com/bots/global">FluxerList</a></nav>
     <nav class="foot__col" aria-label="Legal"><h5>04 / Legal</h5><a href="/privacidade">Privacidade</a></nav>
   </div>

@@ -11,67 +11,16 @@
   $$("img[data-plat]").forEach((img) => { img.src = window.PLAT_ICONS[img.dataset.plat]; });
 
   function initScene() {
-    const host = $("#scene");
     const hero = $("#hero");
-    const C = { ink: "#17181b", dk: "#2b2d33", md: "#4b4e57", lt: "#b9bac1", xl: "#e6e6ea", w: "#ffffff", b: "#0330ef" };
-    const f = (n) => n.toFixed(1);
-
-    const iso = (x, y, z) => [(x - y) * 0.866, (x + y) * 0.5 - z];
-
-    const face = (pts, fill) => `<polygon points="${pts.map((q) => `${f(q[0])},${f(q[1])}`).join(" ")}" fill="${fill}" stroke="${C.ink}" stroke-width="1.3" stroke-linejoin="round"/>`;
-
-    const box = (x, y, z, w, d, h, tone) => {
-      const q = (a, b, c) => iso(x + a, y + b, z + c);
-
-      return face([q(0, d, 0), q(w, d, 0), q(w, d, h), q(0, d, h)], tone[1]) + face([q(w, 0, 0), q(w, d, 0), q(w, d, h), q(w, 0, h)], tone[2]) + face([q(0, 0, h), q(w, 0, h), q(w, d, h), q(0, d, h)], tone[0]);
-    };
-
-    const WHITE = [C.w, C.xl, C.lt];
-    const BLU = ["#3a59ff", C.b, "#0220b0"];
-    const sceneB = () => {
-      const tiles = [["fluxer", -205, 35], ["discord", 120, -165], ["stoat", -40, 85]];
-      const lines = tiles.map(([, tx, ty]) => {
-        const a = iso(0, 0, 20);
-        const b = iso(tx + 40, ty + 40, 20);
-
-        return `<line class="cable" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${C.b}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 11"/>`;
-      }).join("");
-      const slabs = tiles.map(([plat, tx, ty]) => {
-        const c = iso(tx + 40, ty + 40, 34);
-
-        return `${box(tx, ty, 20, 80, 80, 14, WHITE)}<image href="${window.PLAT_ICONS[plat]}" x="-23" y="-23" width="46" height="46" transform="matrix(.866 .5 -.866 .5 ${f(c[0])} ${f(c[1])})"/>`;
-      }).join("");
-
-      return `${box(-215, -170, 0, 430, 340, 20, WHITE)}${lines}${slabs}${box(-40, -40, 20, 80, 80, 90, BLU)}`;
-    };
-
-    host.innerHTML = `<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(720 450) scale(1.1) translate(-720 -450)"><g id="sb" opacity="0">${sceneB()}</g></g></svg>`;
-    const sb = host.querySelector("#sb");
-    const words = [...document.querySelectorAll("#intro .iw")].map((el) => ({ el, r: el.dataset.r.split(",").map(Number), o: el.dataset.o.split(",").map(Number) }));
-    const view = { vw: 1440, vh: 900, narrow: false };
-    let progress = 0;
-
-    const measureView = () => {
-      const w = host.clientWidth || innerWidth;
-      const h = host.clientHeight || innerHeight;
-      const s = Math.max(w / 1440, h / 900);
-
-      view.vw = w / s;
-      view.vh = h / s;
-      view.narrow = w < 800;
-    };
+    const platforms = $("#scene");
+    const words = $$("#intro .iw").map(el => ({ el, r: el.dataset.r.split(",").map(Number), o: el.dataset.o.split(",").map(Number) }));
 
     const place = (p) => {
-      const inB = smooth(p, 0.58, 0.66);
-      const outB = smooth(p, 0.79, 0.85);
-      const kb = view.narrow ? 0.56 : 0.76;
-      const bx = view.narrow ? 720 : 720 + view.vw * 0.25;
-      const by = view.narrow ? 450 - view.vh * 0.16 : 450;
-      const ob = inB * (1 - outB);
-
-      sb.setAttribute("opacity", ob.toFixed(3));
-      sb.setAttribute("visibility", ob > 0.002 ? "visible" : "hidden");
-      sb.setAttribute("transform", `translate(${f(bx)} ${f(by + (1 - inB) * 50 - outB * 40)}) scale(${(kb * (0.86 + inB * 0.14) * (1 + outB * 0.08)).toFixed(3)})`);
+      const enter = smooth(p, 0.58, 0.66);
+      const leave = smooth(p, 0.79, 0.85);
+      platforms.style.opacity = enter * (1 - leave);
+      platforms.style.transform = `translate(-50%, -50%) translateY(${(1 - enter) * 36 - leave * 24}px) scale(${0.85 + enter * 0.15})`;
+      platforms.classList.toggle("visible", enter > 0 && leave < 1);
 
       words.forEach(({ el, r, o }) => {
         const inn = smooth(p, r[0], r[1]);
@@ -84,21 +33,8 @@
       });
     };
 
-    window.__scene = {
-      setScroll(p) {
-        const fade = (1 - smooth(p, 0.83, 0.91)).toFixed(3);
-
-        progress = p;
-        host.style.opacity = fade;
-        place(p);
-      }
-    };
-
-    measureView();
-    place(0);
-    addEventListener("resize", () => { measureView(); place(progress); });
-
     const go = () => {
+      if (hero.classList.contains("go")) return;
       hero.classList.add("go");
       introHero();
     };
@@ -109,6 +45,7 @@
     } else {
       go();
     }
+    return place;
   }
 
   function introHero() {
@@ -347,7 +284,7 @@
     window.initPartnerStage($("#pscene"), PARTNERS, join);
   }
 
-  function initScroll() {
+  function initScroll(placeScene) {
     const hero = $("#hero");
     const copy = $("#hero-copy");
     const cubes = window.initCubes?.($("#cubos"), $("h1", copy), smooth);
@@ -356,6 +293,7 @@
     const flowHead = $("#flow-head");
     const cards = $$(".card");
     const totop = $("#totop");
+    const mobile = matchMedia("(max-width:800px)");
     const fx = $$(".sec-head,.rows li,.tile,.mini,.faq__tabs,.faq__panel,.nums>div,.stats .wrap>.btn,.partners .sec-head,.pstage__scene,.pstage__nav,.partners__more,.final .hero__cta,.foot__grid>*").filter((el) => !el.closest(".pin"));
     let vh = innerHeight;
     let heroTop = 0;
@@ -404,7 +342,7 @@
       const out = smooth(p, 0.03, 0.15);
 
       cubes?.(p, out);
-      if (window.__scene) window.__scene.setScroll(p);
+      placeScene(p);
       copy.style.opacity = (1 - out).toFixed(3);
       copy.style.transform = `scale(${(1 + out * 0.42).toFixed(3)})`;
       copy.style.filter = out > 0.02 ? `blur(${(out * 10).toFixed(1)}px)` : "none";
@@ -431,7 +369,7 @@
       });
 
       fade(scrollY - y);
-      totop.classList.toggle("on", y > vh * 1.4);
+      totop.classList.toggle("on", y > vh * 1.4 && (!mobile.matches || p > 0.86));
     };
 
     const step = () => {
@@ -491,11 +429,11 @@
     show(0, false);
   }
 
-    initFaq();
-  initScene();
-    initDeck();
+  initFaq();
+  const placeScene = initScene();
+  initDeck();
   initTiles();
   initPartners();
   initStats();
-  initScroll();
+  initScroll(placeScene);
 })();
