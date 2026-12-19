@@ -22,13 +22,16 @@
       "destination": "https://api.globalbot.site/stats"
     },
     {
+      "source": "/api/updates",
+      "destination": "https://api.globalbot.site/updates"
+    },
+    {
       "source": "/api/updates/:path*",
       "destination": "https://api.globalbot.site/updates/:path*"
     }
   ],
   "functions": {
     "api/cover.js": {
-      "memory": 1536,
       "maxDuration": 30,
       "includeFiles": "node_modules/@sparticuz/chromium/**"
     }
@@ -146,6 +149,11 @@
       "source": "/dash/index",
       "destination": "/dashboard",
       "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/atualizacoes",
+      "permanent": false
     }
   ],
   "headers": [

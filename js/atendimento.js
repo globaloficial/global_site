@@ -23,7 +23,8 @@ async function apiRequest(path, { method = "GET", body } = {}) {
     throw new ApiError(0, "Não foi possível falar com o servidor. Tente novamente em instantes.");
   }
 
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(() => null);
+  if (!data || typeof data !== "object") throw new ApiError(response.status, "O servidor não respondeu como esperado. Tente novamente.");
   if (!response.ok) throw new ApiError(response.status, data.erro || "Algo deu errado.");
   return data;
 }
@@ -35,7 +36,8 @@ const Session = {
     try {
       const data = await apiRequest("/suporte/eu");
       this.user = data.logado ? data.usuario : null;
-    } catch {
+    } catch (error) {
+      document.getElementById("session-error").textContent = error.message;
       this.user = null;
     }
     return this.user;
@@ -46,9 +48,7 @@ const Session = {
   },
 
   async logout() {
-    try {
-      await apiRequest("/suporte/sair", { method: "POST", body: {} });
-    } catch {}
+    await apiRequest("/suporte/sair", { method: "POST", body: {} });
     this.user = null;
   }
 };
@@ -145,7 +145,15 @@ function renderSession() {
 
     logout.type = "button";
     logout.addEventListener("click", async () => {
-      await Session.logout();
+      logout.disabled = true;
+      try {
+        await Session.logout();
+      } catch (error) {
+        logout.disabled = false;
+        $("#session-error").textContent = "Não foi possível sair. " + error.message;
+        return;
+      }
+      $("#session-error").textContent = "";
       stopChat();
       view.conversations = [];
       renderAll();
@@ -212,17 +220,21 @@ async function loadConversations() {
 
   try {
     const data = await apiRequest("/suporte/conversas");
+    if (!Session.user) return;
     view.conversations = data.conversas;
     renderConversations();
   } catch (error) {
     if (error.status === 401) {
       Session.user = null;
+      view.conversations = [];
+      stopChat();
       renderAll();
     }
   }
 }
 
 function renderChat(conversation) {
+  if (!Session.user || conversation.id !== view.openId) return;
   const user = Session.user;
   const staff = Boolean(user && user.equipe);
   const thread = $("#chat-thread");
@@ -299,8 +311,11 @@ async function openChat(id) {
   $("#chat-text").value = "";
 
   try {
-    renderChat(await apiRequest(`/suporte/conversas/${id}`));
+    const conversation = await apiRequest(`/suporte/conversas/${id}`);
+    if (!Session.user || view.openId !== id) return;
+    renderChat(conversation);
   } catch (error) {
+    if (view.openId !== id) return;
     view.openId = null;
     alert(error.message);
     return;

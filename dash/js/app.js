@@ -77,11 +77,15 @@ function renderSide(route) {
   if (user.atualizacoes) nav.append(navLink("#/atualizacoes", "ri-megaphone-line", "Atualizações", route.type === "updates"));
   const theme = el("button", { class: "iconbtn", "aria-label": "Alternar tema", onclick: toggleTheme }, icon("ri-contrast-2-line"));
   const logout = el("button", { class: "iconbtn", "aria-label": "Sair", onclick: async () => {
-    if (!descartar()) return;
-    ++state.token;
-    state.server = state.last = null;
-    mount($("#view"));
-    await Session.logout();
+    if (logout.disabled || !descartar(false)) return;
+    logout.disabled = true;
+    try {
+      await Session.logout();
+    } catch (error) {
+      logout.disabled = false;
+      toast("Não foi possível sair. " + error.message, "error");
+      return;
+    }
     showLogin();
   } }, icon("ri-logout-box-r-line"));
   const role = user.equipe ? "Equipe" : state.server?.permissoes.dono ? "Proprietário" : state.server?.permissoes.administrador ? "Administrador" : PLATFORM_LABEL[user.plataforma];
@@ -95,7 +99,7 @@ function renderSide(route) {
     const ativo = config.conectado && !config.pausado && !config.bloqueado;
     const status = config.bloqueado ? "Bloqueada" : ativo ? "Ativa" : config.conectado ? "Pausada" : "Desconectada";
     mount(banner, el("span", { class: ativo ? "state on" : "state" }, status),
-      el("p", { "data-no-i18n": true }, canal ? "#" + canal.nome + " · " + (config.modoEnvio === "webhook" ? "Webhook" : "Cartão") : server.nome));
+      el("p", { "data-no-i18n": true }, canal ? "#" + canal.nome + " · " + nomeModo(config.modoEnvio) : server.nome));
   }
   const current = $("[aria-current]", nav);
   if (current) nav.scrollLeft = current.offsetLeft - nav.offsetLeft - (nav.clientWidth - current.clientWidth) / 2;
@@ -182,6 +186,11 @@ async function renderRoute() {
 }
 
 function showLogin() {
+  ++state.token;
+  state.server = state.last = null;
+  state.pending = {};
+  barra();
+  mount($("#view"));
   mount($("#side"));
   $("#shell").hidden = true;
   $("#login").hidden = false;

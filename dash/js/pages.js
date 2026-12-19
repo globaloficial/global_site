@@ -62,10 +62,12 @@ function alterar(campo, valor) {
   barra();
 }
 
-function descartar() {
+function descartar(limpar = true) {
   if (Object.keys(state.pending).length && !confirmDialog("Descartar alterações não salvas?")) return false;
-  state.pending = {};
-  barra();
+  if (limpar) {
+    state.pending = {};
+    barra();
+  }
   return true;
 }
 
@@ -93,6 +95,11 @@ async function saveServer(body) {
   }
 }
 
+function nomeModo(modo) {
+  if (modo === "embed") return "Cartão";
+  return state.server?.servidor.plataforma === "stoat" ? "Máscara" : "Webhook";
+}
+
 function formatValue(campo, valor) {
   if (campo === "layout" || campo === "ponte:layout") return valor ? "personalizado" : "padrão";
   if (valor === null || valor === undefined) return campo === "canalId" ? "nenhum" : "padrão";
@@ -101,7 +108,7 @@ function formatValue(campo, valor) {
     const canal = state.server && state.server.canais.find((item) => item.id === valor);
     return canal ? `#${canal.nome}` : valor;
   }
-  if (campo === "modoEnvio") return valor === "webhook" ? "Webhook" : "Embed";
+  if (campo === "modoEnvio") return nomeModo(valor);
   return String(valor);
 }
 
@@ -248,7 +255,8 @@ function pageMessages(view) {
         el("span", {}, "Alguém aí joga hoje à noite?"),
         $(".sw", recebidas).checked && el("small", { class: "muted" }, "Aurora · Ver perfil")));
   }
-  for (const [value, label] of [["webhook", "Webhook"], ["embed", "Cartão"]]) {
+  for (const value of ["webhook", "embed"]) {
+    const label = nomeModo(value);
     modos.append(el("button", { type: "button", value, onclick: () => { alterar("modoEnvio", value); mostrar(value); } }, label));
   }
   recebidas.onchange = () => mostrar($('[aria-selected="true"]', modos).value);
@@ -576,7 +584,7 @@ function loadImageFile(file) {
 }
 
 async function pageUpdates(view, token) {
-  const head = pageHead("Atualizações", "Crie e edite os posts que aparecem em globalbot.site/blog.");
+  const head = pageHead("Atualizações", "Crie e edite os posts que aparecem em globalbot.site/atualizacoes.");
 
   mount(view, head, el("p", { class: "muted" }, "Carregando…"));
 
@@ -706,7 +714,7 @@ async function pageUpdates(view, token) {
   };
 
   const row = (item) => {
-    const open = item.publicado ? el("a", { class: "btn btn--line btn--small", href: `https://globalbot.site/blog/${item.numero}`, target: "_blank", rel: "noopener noreferrer" }, icon("ri-external-link-line"), "Ver") : null;
+    const open = item.publicado ? el("a", { class: "btn btn--line btn--small", href: `/blog/${item.numero}`, target: "_blank", rel: "noopener noreferrer" }, icon("ri-external-link-line"), "Ver") : null;
     const edit = el("button", { class: "btn btn--line btn--small", type: "button", onclick: () => startEdit(item) }, icon("ri-edit-line"), "Editar");
     const remove = el("button", { class: "btn btn--line btn--small", type: "button" }, icon("ri-delete-bin-line"), "Excluir");
 

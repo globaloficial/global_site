@@ -6,7 +6,7 @@
       id: "fluxer",
       icon: window.PLAT_ICONS.fluxer,
       name: "Fluxer",
-      link: "https://web.fluxer.app/oauth2/authorize?client_id=1562253521942745089&scope=bot&permissions=4503600164629568",
+      link: "https://fluxer.com/oauth2/authorize?client_id=1562253521942745089&scope=bot&permissions=4503600164629568",
       note: "O Global nasceu no Fluxer. Para adicionar o bot, você precisa da permissão Gerenciar Servidor.",
       permissions: [
         "Ver canais",

@@ -28,6 +28,17 @@
     link.dataset.fx = "";
     link.innerHTML = `<div class="upd__cover"><div class="thumb"><img class="thumb__i" src="${ICON}" alt="" width="64" height="64"><span class="thumb__k">${esc(tagName(data, item.tag))}</span><strong class="thumb__t">${esc(item.titulo)}</strong><p class="thumb__d">${esc(item.descricao)}</p><div class="thumb__f"><span data-no-i18n>Global</span><span data-no-i18n>globalbot.site</span></div></div></div><div class="upd__meta"><div class="upd__tag">${esc(tagName(data, item.tag))}</div><div class="upd__date" data-ms="${item.data}">${date(item.data)}</div></div>`;
 
+    if (item.imagem) {
+      const imagem = new Image();
+      imagem.alt = item.titulo;
+      imagem.loading = "lazy";
+      const capa = $(".upd__cover", link);
+      const padrao = capa.firstElementChild;
+      imagem.onerror = () => capa.replaceChildren(padrao);
+      capa.replaceChildren(imagem);
+      imagem.src = item.imagem;
+    }
+
     return link;
   };
 
@@ -153,6 +164,15 @@
 
       document.title = `${item.titulo} · Atualizações · Global`;
       holder.innerHTML = `<a class="btn btn--ghost btn--sm art__back" href="#/">${esc(tr("Todas as atualizações"))}</a><header class="art__head"><span class="upd__tag">${esc(tagName(data, item.tag))}</span><h1>${esc(item.titulo)}</h1><div class="upd__date" data-ms="${item.data}">${date(item.data)}</div><p class="art__lead">${esc(item.descricao)}</p></header><div class="art__body"></div>`;
+      if (item.imagem) {
+        const capa = new Image();
+        capa.alt = item.titulo;
+        capa.src = item.imagem;
+        capa.className = "upd__cover";
+        capa.style.width = "100%";
+        capa.onerror = () => capa.remove();
+        $(".art__head", holder).after(capa);
+      }
       body($(".art__body", holder), item.conteudo || "");
 
       const all = data.atualizacoes;
@@ -173,11 +193,29 @@
   };
 
   const route = () => {
-    const match = /^#\/(\d+)/.exec(location.hash);
+    const match = /^#\/(\d+)/.exec(location.hash || location.pathname.replace("/blog/", "#/"));
 
     if (match) showArticle(Number(match[1]));
     else showList();
   };
+
+  const stage = $("#stage");
+  if (stage) {
+    const numero = Number(new URLSearchParams(location.search).get("n"));
+    load().then(async data => {
+      const item = data.atualizacoes.find(entry => entry.numero === numero);
+      if (!item) throw new Error();
+      stage.append($(".upd__cover", card(item, data)));
+      const imagem = $("img", stage);
+      if (imagem) {
+        imagem.loading = "eager";
+        await imagem.decode();
+      }
+      await document.fonts.ready;
+      document.body.dataset.ready = "1";
+    }).catch(() => { document.body.dataset.ready = "0"; });
+    return;
+  }
 
   document.addEventListener("i18n:change", () => {
     setTimeout(() => $$("[data-ms]").forEach((el) => { el.textContent = date(Number(el.dataset.ms)); }), 0);

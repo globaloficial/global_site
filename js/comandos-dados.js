@@ -83,6 +83,7 @@ const COMMAND_GROUPS = [
         permission: PERMISSION,
         description: "Cria e gerencia pontes: conexões privadas entre canais escolhidos, separadas do chat global.",
         variables: [
+          { name: "ajuda", values: "", text: "Mostra os comandos das pontes e como usá-los." },
           { name: "criar", values: "[nome]", text: "Cria uma ponte com o canal atual e gera um código de convite." },
           { name: "entrar", values: "<código>", text: "Entra em uma ponte com o código recebido." },
           { name: "listar", values: "", text: "Lista as pontes do servidor." },
@@ -119,7 +120,7 @@ const COMMAND_GROUPS = [
       {
         name: "enquete",
         aliases: ["poll"],
-        description: "Cria uma enquete e envia para todos os servidores conectados ao Global (ou só para a ponte, se usada em uma ponte). O Global faz 4 perguntas no chat: o título, se aceita mais de uma opção, de 2 a 5 opções e quando termina, de 1 minuto a 7 dias. Durante as perguntas só as suas respostas são lidas e elas não vão para o chat global. No Fluxer e no Stoat vote reagindo nas letras, no Discord clique nos botões. Reaja ou clique em 👥 para ver quem votou, uma vez por minuto. Quando o tempo acaba, o Global envia o resultado com as opções mais votadas. Cada pessoa pode ter uma enquete por vez. No Discord, funciona só escrito, não como /.",
+        description: "Cria uma votação no chat global ou na ponte atual. Escolha o título, se aceita vários votos, de 2 a 5 opções e uma duração de 1 minuto a 7 dias. Vote pelas reações no Fluxer e no Stoat ou pelos botões no Discord. Você pode ter várias enquetes abertas ao mesmo tempo.",
         variables: [],
         examples: [
           { args: "", note: "O Global pergunta o título, se aceita mais de uma opção, as opções e a duração." },
@@ -156,14 +157,14 @@ const COMMAND_GROUPS = [
       },
       {
         name: "ping",
-        description: "Mostra a latência da API e do gateway, e o risco de rate limit.",
+        description: "Mostra a latência do Global e da API em milissegundos.",
         variables: [],
         examples: [{ args: "", note: "" }]
       },
       {
         name: "ajuda",
         aliases: ["help", "comandos"],
-        description: "Apresenta o Global e os links principais: site, políticas de privacidade e esta página de comandos.",
+        description: "Mostra os comandos básicos e o link para a lista completa.",
         variables: [],
         examples: [{ args: "", note: "" }]
       }
