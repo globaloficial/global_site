@@ -12,14 +12,15 @@ function escapeHtml(value) {
 
 function setMeta(html, attribute, name, content) {
   const pattern = new RegExp(`(<meta ${attribute}="${name}" content=")[^"]*(")`);
-  return html.replace(pattern, `$1${escapeHtml(content)}$2`);
+  return html.replace(pattern, (_, inicio, fim) => inicio + escapeHtml(content) + fim);
 }
 
 export default async function handler(request) {
   const url = new URL(request.url);
   const number = Number.parseInt(url.searchParams.get('n'), 10);
 
-  const pageResponse = await fetch(`${url.origin}/blog-post`);
+  const pageResponse = await fetch(`${url.origin}/atualizacoes`);
+  if (!pageResponse.ok) return pageResponse;
   let html = await pageResponse.text();
 
   if (!Number.isInteger(number) || number < 1) {
@@ -35,10 +36,10 @@ export default async function handler(request) {
   if (item) {
     const title = item.titulo;
     const description = item.descricao || `Confira as mudanças e atualizações do post número ${number}`;
-    const image = item.imagem || `${url.origin}/api/cover?n=${number}&v=3&i=${item.imagemVersao || 0}`;
+    const image = item.imagem || `${url.origin}/api/cover?n=${number}&v=4&i=${item.data}`;
     const page = `${url.origin}/blog/${number}`;
 
-    html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(title)} · Global</title>`);
+    html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(title)} · Global</title>`);
     html = setMeta(html, 'name', 'description', description);
     html = setMeta(html, 'property', 'og:title', title);
     html = setMeta(html, 'property', 'og:description', description);

@@ -1,13 +1,187 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/blog/:n", "destination": "/api/blog?n=:n" }
+    {
+      "source": "/blog/:n",
+      "destination": "/api/blog?n=:n"
+    },
+    {
+      "source": "/api/auth/:path*",
+      "destination": "https://api.globalbot.site/auth/:path*"
+    },
+    {
+      "source": "/api/dash/:path*",
+      "destination": "https://api.globalbot.site/dash/:path*"
+    },
+    {
+      "source": "/api/suporte/:path*",
+      "destination": "https://api.globalbot.site/suporte/:path*"
+    },
+    {
+      "source": "/api/stats",
+      "destination": "https://api.globalbot.site/stats"
+    },
+    {
+      "source": "/api/updates",
+      "destination": "https://api.globalbot.site/updates"
+    },
+    {
+      "source": "/api/updates/:path*",
+      "destination": "https://api.globalbot.site/updates/:path*"
+    }
   ],
   "functions": {
     "api/cover.js": {
-      "memory": 1536,
       "maxDuration": 30,
       "includeFiles": "node_modules/@sparticuz/chromium/**"
     }
-  }
+  },
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/updates",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/atualizacoes",
+      "permanent": true
+    },
+    {
+      "source": "/updates/:id",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/blog/:id",
+      "permanent": true
+    },
+    {
+      "source": "/politicas",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/privacidade",
+      "permanent": true
+    },
+    {
+      "source": "/privacidade",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/privacidade",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "dash.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "support.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/suporte",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/docs",
+      "permanent": true
+    },
+    {
+      "source": "/painel/app",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/painel-app",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/dash",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/support",
+      "destination": "/suporte",
+      "permanent": true
+    },
+    {
+      "source": "/docs/privacidade",
+      "destination": "/privacidade",
+      "permanent": true
+    },
+    {
+      "source": "/suporte/discord",
+      "destination": "https://fluxer.gg/hDYAW1OU",
+      "permanent": true
+    },
+    {
+      "source": "/dash/index",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/atualizacoes",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/:path*",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/dashboard",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' https: blob: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        }
+      ]
+    }
+  ]
 }

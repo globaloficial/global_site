@@ -6,7 +6,7 @@ function el(tag, attrs = {}, ...children) {
 
   for (const [key, value] of Object.entries(attrs)) {
     if (value === null || value === undefined || value === false) continue;
-    if (key === "class") node.className = value;
+    if (key === "class") node.className = value.replace(/\binput\b/g, tag === "select" ? "sel" : "inp").replace(/\bbtn--small\b/g, "btn--sm");
     else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
     else node.setAttribute(key, value === true ? "" : value);
   }
@@ -31,7 +31,7 @@ function formatDate(timestamp) {
 
 function avatar(item, className = "") {
   const label = (item.nome || "?").charAt(0).toUpperCase();
-  const wrapper = el("span", { class: `avatar ${className}`.trim() }, label);
+  const wrapper = el("span", { class: `av ${className}`.trim() }, label);
   const source = item.icone || item.avatar;
 
   if (source) {
@@ -44,48 +44,29 @@ function avatar(item, className = "") {
 }
 
 function toast(message, type = "ok") {
-  const item = el("div", { class: `toast toast--${type}` }, icon(type === "ok" ? "ri-checkbox-circle-line" : "ri-error-warning-line"), el("span", {}, message));
+  const item = el("div", { class: `toast on toast--${type}` }, icon(type === "ok" ? "ri-checkbox-circle-line" : "ri-error-warning-line"), el("span", {}, message));
 
   $("#toasts").append(item);
-  setTimeout(() => item.classList.add("is-leaving"), 3200);
+  setTimeout(() => item.classList.remove("on"), 3200);
   setTimeout(() => item.remove(), 3700);
 }
 
 function card(title, description, ...content) {
-  return el("section", { class: "card" },
-    title ? el("header", { class: "card__head" }, el("h2", { class: "card__title" }, title), description ? el("p", { class: "card__desc" }, description) : null) : null,
-    ...content
-  );
+  return el("section", { class: "pcard" }, title && el("h3", {}, title),
+    description && el("p", { class: "muted desc" }, description), ...content);
 }
 
-function pageHead(title, description) {
-  return el("header", { class: "pagehead" }, el("h1", { class: "pagehead__title" }, title), description ? el("p", { class: "pagehead__desc" }, description) : null);
+function pageHead(title, description, action) {
+  return el("header", { class: "dpane__h" },
+    el("div", {}, el("h2", {}, title), description && el("p", {}, description)), action);
 }
 
 function switchRow({ title, description, checked, disabled = false, onChange }) {
-  const button = el("button", {
-    class: "switch",
-    type: "button",
-    role: "switch",
-    "aria-checked": String(Boolean(checked)),
-    "aria-label": title,
-    disabled
-  }, el("span", { class: "switch__thumb" }));
-
-  button.addEventListener("click", async () => {
-    if (button.disabled) return;
-    const next = button.getAttribute("aria-checked") !== "true";
-
-    button.setAttribute("aria-checked", String(next));
-    button.disabled = true;
-    await onChange(next);
-    button.disabled = disabled;
-  });
-
-  return el("div", { class: `row${disabled ? " is-disabled" : ""}` },
-    el("div", { class: "row__text" }, el("strong", {}, title), description ? el("span", {}, description) : null),
-    button
-  );
+  const input = el("input", { type: "checkbox", class: "sw", checked, disabled, "aria-label": title });
+  input.onchange = () => onChange(input.checked);
+  return el("label", { class: "row" },
+    el("span", { class: "row__t" }, el("strong", {}, title), el("small", {}, description)),
+    input, el("i", { class: "sw__ui" }));
 }
 
 function badge(text, tone = "muted") {

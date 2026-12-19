@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel · Global</title>
+<script src="/js/inicio.js"></script>
+<meta name="description" content="Painel do Global: configure o chat global, os filtros e as conexões do seu servidor.">
+<meta property="og:title" content="Painel · Global">
+<meta property="og:description" content="Painel do Global: configure o chat global, os filtros e as conexões do seu servidor.">
+<meta property="og:image" content="https://globalbot.site/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Global">
+<meta property="og:url" content="https://globalbot.site/dashboard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://globalbot.site/assets/og.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/icons/earth.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css">
+<link rel="stylesheet" href="/dash/css/painel.css">
+</head>
+<body>
+<div id="veil" aria-hidden="true"><img data-plat="earth" alt="" width="88" height="88"><p><span data-no-i18n>Global</span>, <span>um projeto brasileiro</span>, <span>por</span> <span data-no-i18n>xMqR</span>.</p></div>
+<header class="top" id="top">
+  <a class="logo" href="/" aria-label="Global">
+    <img class="logo__ico" data-plat="earth" alt="" width="30" height="30">
+    <span class="logo__txt">Global</span>
+  </a>
+  <div class="tools">
+    <a class="btn btn--sm" href="https://fluxer.com/oauth2/authorize?client_id=1562253521942745089&amp;scope=bot&amp;permissions=4503600164629568">Adicionar</a>
+    <div class="lang" id="lang">
+      <button class="tool" id="lang-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="lang-menu" aria-label="Idioma"><span id="lang-cur">PT-BR</span></button>
+      <ul class="lang-menu" id="lang-menu" role="listbox" aria-label="Idioma">
+        <li><button type="button" role="option" data-lang="en" aria-selected="false">English</button></li>
+        <li><button type="button" role="option" data-lang="pt" aria-selected="true">Português (BR)</button></li>
+        <li><button type="button" role="option" data-lang="es" aria-selected="false">Español</button></li>
+      </ul>
+    </div>
+  </div>
+</header>
+<main class="sub app">
+<section id="login" hidden>
+<div class="phead"><h1>Painel do Global</h1><p>Entre com a sua conta para configurar o chat global, os filtros e as conexões dos servidores que você gerencia.</p><div class="hero__cta"><a class="btn" href="/api/auth/fluxer?retorno=dash"><img data-plat="fluxer" alt="" width="22" height="22" style="filter:brightness(0) invert(1)">Entrar com Fluxer</a><a class="btn btn--ghost" href="/api/auth/discord?retorno=dash"><img data-plat="discord" alt="" width="22" height="22">Entrar com Discord</a></div><p id="login-error"></p></div></section>
+<div class="wrap" id="shell" hidden>
+<div class="app__banner" id="banner" hidden></div>
+<div class="dash">
+<aside class="dside" id="side"></aside>
+<div class="dmain"><section class="dpane" id="view"></section></div>
+</div>
+</div>
+<template id="sections"><nav class="dnav" aria-label="Painel"><button type="button" class="dnav__i" data-go="ov" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3ZM13 3h8v5h-8ZM13 11h8v10h-8ZM3 14h8v7H3Z"/></svg><span>Visão geral</span></button><button type="button" class="dnav__i" data-go="gc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Conexão Global</span></button><button type="button" class="dnav__i" data-go="br"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></svg><span>Pontes</span></button><button type="button" class="dnav__i" data-go="fl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6Z"/></svg><span>Filtros</span></button><button type="button" class="dnav__i" data-go="ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z"/></svg><span>Mensagens</span></button><button type="button" class="dnav__i" data-go="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M12 3a9 9 0 1 0 9 9"/></svg><span>Registro de alterações</span></button></nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></template>
+<div class="savebar" id="save" hidden><span>Você tem alterações não salvas.</span><button type="button" class="btn btn--sm" id="saveb">Salvar alterações</button></div>
+<div id="toasts" role="status"></div>
+</main>
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div class="foot__brand">
+      <p class="foot__mark"><img data-plat="earth" alt="" width="52" height="52">Global</p>
+      <p>Um chat global entre servidores, com pontes, painel e moderação. Grátis e de código aberto.</p>
+    </div>
+    <nav class="foot__col" aria-label="Produto"><h5>01 / Produto</h5><a href="/">Início</a><a href="/comandos">Comandos</a><a href="/estatisticas">Estatísticas</a><a href="/parceiros">Parceiros</a><a href="/atualizacoes">Atualizações</a></nav>
+    <nav class="foot__col" aria-label="Referência"><h5>02 / Referência</h5><a href="/docs">Docs</a><a href="/suporte">Suporte</a><a href="/painel">Painel</a></nav>
+    <nav class="foot__col" aria-label="Comunidade"><h5>03 / Comunidade</h5><a href="https://fluxer.gg/hDYAW1OU">Servidor de Suporte</a><a href="https://github.com/globaloficial/global">GitHub</a><a href="https://fluxerlist.com/bots/global">FluxerList</a></nav>
+    <nav class="foot__col" aria-label="Legal"><h5>04 / Legal</h5><a href="/privacidade">Privacidade</a></nav>
+  </div>
+  <div class="foot__word" aria-hidden="true" data-no-i18n>Global</div>
+  <div class="foot__bottom">
+    <p><span>Criado por</span> <a href="https://github.com/xMqRs" target="_blank" rel="noopener noreferrer">xMqR</a> · <span>Um projeto brasileiro</span></p>
+    <p><span>Todos os direitos reservados</span></p>
+  </div>
+</footer>
+<a class="totop btn btn--sm" id="totop" href="#top">Voltar ao topo<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 7.828V20H11V7.828L5.636 13.192L4.222 11.778L12 4L19.778 11.778L18.364 13.192L13 7.828Z"/></svg></a>
+
+<script src="/dash/js/i18n-data.js"></script>
+<script src="/js/traducoes.js"></script>
+<script src="/js/plataformas.js"></script>
+<script src="/js/adicionar.js"></script>
+<script src="/js/navegacao.js"></script>
+<script src="/js/transicao.js"></script>
+<script src="/dash/js/api.js"></script>
+<script src="/dash/js/ui.js"></script>
+<script src="/dash/js/pages.js"></script>
+<script src="/dash/js/linguagem.js"></script>
+<script src="/dash/js/painel.js"></script>
+<script src="/dash/js/app.js"></script>
+</body>
+</html>
