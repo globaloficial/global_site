@@ -83,7 +83,7 @@
       "permanent": true
     },
     {
-      "source": "/:path*",
+      "source": "/",
       "has": [
         {
           "type": "host",
@@ -98,10 +98,43 @@
       "has": [
         {
           "type": "host",
+          "value": "dash.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
           "value": "support.globalbot.site"
         }
       ],
       "destination": "https://globalbot.site/suporte",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "support.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/suporte",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "docs.globalbot.site"
+        }
+      ],
+      "destination": "https://globalbot.site/docs",
       "permanent": true
     },
     {
