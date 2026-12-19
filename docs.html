@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documentação · Global</title>
+<script>if (location.hash === "#linguagem") location.replace("/docs/wiki/linguagem")</script>
 <script src="/js/inicio.js"></script>
 <meta name="description" content="Tudo sobre o Global, às claras: privacidade, código-fonte e suporte.">
 <meta property="og:title" content="Documentação · Global">
@@ -53,7 +54,7 @@
   </div>
 </div>
 <div class="wrap sect">
-  <div class="sec-head" data-fx><h2>O que você encontra por aqui</h2><p><a href="#linguagem">Abrir a wiki da linguagem de mensagens ↗</a></p></div>
+  <div class="sec-head" data-fx><h2>O que você encontra por aqui</h2><p><a id="linguagem" href="/docs/wiki/linguagem">Abrir a wiki da linguagem de mensagens ↗</a></p></div>
   <div class="dcards">
     <a class="dcard" href="/privacidade" data-fx><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6Z"/></svg></span><h3>Política de Privacidade</h3><p>Quais dados o bot coleta, para que servem, por quanto tempo ficam guardados e como pedir a exclusão, conforme a LGPD.</p><span class="btn btn--ghost btn--sm">Ler agora<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.172 11L10.808 5.636L12.222 4.222L20 12L12.222 19.778L10.808 18.364L16.172 13H4V11H16.172Z"/></svg></span></a>
     <a class="dcard" href="https://github.com/Global-APP/global" target="_blank" rel="noopener noreferrer" data-fx><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></span><h3>Código-fonte</h3><p>O bot é open-source. Veja o código, acompanhe as mudanças e confira por conta própria como tudo funciona.</p><span class="btn btn--ghost btn--sm">Abrir no GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.172 11L10.808 5.636L12.222 4.222L20 12L12.222 19.778L10.808 18.364L16.172 13H4V11H16.172Z"/></svg></span></a>
@@ -61,33 +62,6 @@
     <a class="dcard" href="/atualizacoes" data-fx><span class="mini__ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 2h16ZM10 21h4"/></svg></span><h3>Atualizações</h3><p>Novidades e mudanças no blog do Global.</p><span class="btn btn--ghost btn--sm">Ver todas as atualizações<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.172 11L10.808 5.636L12.222 4.222L20 12L12.222 19.778L10.808 18.364L16.172 13H4V11H16.172Z"/></svg></span></a>
   </div>
 </div>
-<section class="wrap sect" id="linguagem" style="scroll-margin-top:100px;overflow-wrap:anywhere">
-  <div class="sec-head"><h2>Wiki da linguagem de mensagens</h2><p>Na <a href="/dashboard">dashboard</a>, abra Mensagens ou escolha uma ponte. Expanda Personalizar mensagem, edite o formato e confira a prévia antes de salvar.</p></div>
-  <div class="dcards">
-    <article class="dcard"><h3>Autor</h3>
-      <code>[$badge] [$plataform] $nickname ($username)</code>
-      <p>Exemplo com a badge ativa de Lia</p><strong>[Staff] [Fluxer] Lia (lia)</strong>
-      <p><code>$badge</code> e <code>$username</code> são obrigatórios. Sem badge, os colchetes ou parênteses ao redor dela desaparecem.</p>
-      <p><code>$nickname</code> mostra o nome de exibição. <code>$plataform</code> ou <code>$platform</code> mostra a plataforma de origem. As funções devolvem só o valor. Você escolhe os separadores.</p>
-    </article>
-    <article class="dcard"><h3>Mensagem</h3>
-      <code>$message<br>$servername · $profile{Ver perfil}</code>
-      <p>Alguém aí joga hoje à noite?<br>Aurora · <u>Ver perfil</u></p>
-      <p><code>$message</code> insere o conteúdo original e é obrigatório. <code>$servername</code> mostra o servidor de origem. <code>$profile{Ver perfil}</code> transforma o texto entre chaves em um link para o autor.</p>
-      <p>Os campos privados ou indisponíveis são omitidos. Separe os campos com espaço, ponto médio e espaço para remover o separador junto com eles.</p>
-    </article>
-    <article class="dcard"><h3>Regras de escrita</h3>
-      <p>Escreva as funções em minúsculas, uma vez por campo. As funções do autor também funcionam na mensagem. O texto enviado pelos membros nunca vira uma função.</p>
-      <p>No autor, use até 80 caracteres, com até 16 separadores entre espaços e símbolos <code>[]()·•:—–/-</code>. Nomes longos podem ser abreviados, especialmente no Stoat.</p>
-      <p>Na mensagem, use até 300 caracteres em até 6 linhas. Use texto simples e evite links externos, menções e formatação Markdown.</p>
-    </article>
-    <article class="dcard"><h3>Como corrigir erros</h3>
-      <p>Se faltar uma função, clique no campo e insira a função indicada. Se aparecer função desconhecida, confira a grafia e separe o texto seguinte com um espaço.</p>
-      <p>Feche os colchetes e parênteses de dentro para fora. Somente <code>$profile</code> aceita chaves. Substitua <code>$profile{}</code> por <code>$profile{Abrir perfil}</code>. Use até 40 caracteres, sem funções dentro do texto.</p>
-      <p>Para inverter a ordem, experimente <code>$username · $badge</code> no autor e <code>$servername<br>$message</code> na mensagem. Use Restaurar padrão para voltar ao formato original.</p>
-    </article>
-  </div>
-</section>
 <div class="wrap sect sect--last">
   <div class="sec-head" data-fx><h2>Privacidade em resumo</h2><p>Os prazos principais da política. Os detalhes completos estão na página de privacidade.</p></div>
   <div class="fact" data-fx>

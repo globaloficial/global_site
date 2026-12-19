@@ -112,7 +112,7 @@ function editorLayout(layout, salvar) {
     el("p", { class: "muted" }, "Use $badge e $username no autor e $message na mensagem. Clique numa função para inserir no cursor."),
     campo("Autor", autor, nomes), campo("Mensagem", corpo, ["$message", "$servername", "$profile{Ver perfil}", ...nomes]),
     aviso, preview, el("p", { class: "muted" }, "Ficou com dúvidas? ",
-      el("a", { href: "/docs#linguagem", target: "_blank", rel: "noopener" }, "Consulte a wiki da linguagem.")),
+      el("a", { href: "/docs/wiki/linguagem", target: "_blank", rel: "noopener" }, "Consulte a wiki da linguagem.")),
     el("div", { class: "acoes" }, confirmar, acao("Restaurar padrão", () => salvar(null))));
 }
 
