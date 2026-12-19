@@ -37,23 +37,28 @@ function renderSide(route) {
       } }, el("span", { "data-no-i18n": true }, s.nome), el("small", {}, PLATFORM_LABEL[s.plataforma]))));
     } catch (e) { toast(e.message, "error"); }
   };
+  const grupo = nome => nav.append(el("div", { class: "dnav__titulo" }, nome));
   if (server) {
+    grupo("Servidor");
     $$(".dnav__i", template).forEach((button, i) => {
       const { id } = SERVER_SECTIONS[i];
       const link = el("a", { class: "dnav__i", href: serverBase() + (id ? "/" + id : ""), "aria-current": route.section === id ? "page" : null });
       link.append(...button.cloneNode(true).childNodes);
       nav.append(link);
     });
-  } else {
-    nav.append(navLink("#/", "ri-server-line", "Seus servidores", route.type === "servers"));
-    if (state.last) nav.append(navLink(state.last, "ri-dashboard-line", "Voltar ao servidor", false));
   }
+  grupo("Minha conta");
+  nav.append(navLink("#/", "ri-server-line", "Seus servidores", route.type === "servers"));
+  if (!server && state.last) nav.append(navLink(state.last, "ri-dashboard-line", "Voltar ao servidor", false));
   nav.append(navLink("#/perfil", "ri-user-line", "Contas e badges", route.type === "perfil"));
   if (user.equipe) {
-    if (server) nav.append(navLink("#/equipe/chat", "ri-live-line", "Equipe", false));
-    else nav.append(...TEAM_SECTIONS.map(item => navLink("#/equipe/" + item.id, item.icon, item.label, route.type === "team" && route.section === item.id)));
+    grupo("Equipe");
+    nav.append(...TEAM_SECTIONS.map(item => navLink("#/equipe/" + item.id, item.icon, item.label, route.type === "team" && route.section === item.id)));
   }
-  if (user.atualizacoes) nav.append(navLink("#/atualizacoes", "ri-megaphone-line", "Atualizações", route.type === "updates"));
+  if (user.atualizacoes) {
+    grupo("Publicações");
+    nav.append(navLink("#/atualizacoes", "ri-megaphone-line", "Atualizações", route.type === "updates"));
+  }
   const logout = el("button", { class: "iconbtn", "aria-label": "Sair", onclick: async () => {
     if (logout.disabled || !descartar(false)) return;
     logout.disabled = true;
@@ -153,6 +158,7 @@ async function renderRoute() {
       return;
     }
     document.title = "Equipe — Painel do Global";
+    if (route.section === "badges") return pageTeamBadges(view, token);
     if (route.section === "chat") return pageChat(view, token);
     if (route.section === "filtro") return pageTeamFilter(view, token);
     if (route.section === "bloqueios") return pageTeamBlocks(view, token);

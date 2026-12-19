@@ -2586,5 +2586,141 @@ window.I18N_DATA = {
 "Excluir a atualização #{}? Essa ação não pode ser desfeita.": [
 "Delete update #{}? This can't be undone.",
 "¿Eliminar la actualización #{}? Esta acción no se puede deshacer."
+],
+"Minha conta": [
+"My account",
+"Mi cuenta"
+],
+"Publicações": [
+"Posts",
+"Publicaciones"
+],
+"Gerenciar badges": [
+"Manage badges",
+"Gestionar insignias"
+],
+"Contas e badges": [
+"Accounts and badges",
+"Cuentas e insignias"
+],
+"Chat ao vivo": [
+"Live chat",
+"Chat en vivo"
+],
+"Voltar ao servidor": [
+"Back to server",
+"Volver al servidor"
+],
+"Criar badge": [
+"Create badge",
+"Crear insignia"
+],
+"Busque uma conta para conceder ou remover badges.": [
+"Find an account to grant or remove badges.",
+"Busca una cuenta para otorgar o retirar insignias."
+],
+"Buscar usuário": [
+"Find user",
+"Buscar usuario"
+],
+"Cole o ID aqui": [
+"Paste the ID here",
+"Pega el ID aquí"
+],
+"ID do usuário": [
+"User ID",
+"ID de usuario"
+],
+"Buscar": [
+"Search",
+"Buscar"
+],
+"Catálogo de badges": [
+"Badge catalog",
+"Catálogo de insignias"
+],
+"Da conta vinculada": [
+"From linked account",
+"De la cuenta vinculada"
+],
+"Atribuída pelo cargo": [
+"Granted by role",
+"Otorgada por el rol"
+],
+"Exige cargo": [
+"Requires role",
+"Requiere un rol"
+],
+"Conceder": [
+"Grant",
+"Otorgar"
+],
+"Editar badge": [
+"Edit badge",
+"Editar insignia"
+],
+"Nova badge": [
+"New badge",
+"Nueva insignia"
+],
+"Nome da badge": [
+"Badge name",
+"Nombre de la insignia"
+],
+"Ícone": [
+"Icon",
+"Icono"
+],
+"Código": [
+"Code",
+"Código"
+],
+"Martelo": [
+"Hammer",
+"Martillo"
+],
+"Verificação": [
+"Verification",
+"Verificación"
+],
+"Quebra-cabeça": [
+"Puzzle",
+"Puzle"
+],
+"Coração": [
+"Heart",
+"Corazón"
+],
+"Conversa": [
+"Chat",
+"Conversación"
+],
+"A mudança vale para todos que têm esta badge.": [
+"Changes apply to everyone with this badge.",
+"El cambio se aplica a todos los que tengan esta insignia."
+],
+"A nova badge ficará entre as brancas.": [
+"The new badge will be in the white group.",
+"La nueva insignia estará en el grupo de las blancas."
+],
+"Confira o ID do usuário.": [
+"Check the user ID.",
+"Comprueba el ID del usuario."
+],
+"Badge concedida": [
+"Badge granted",
+"Insignia otorgada"
+],
+"Badge removida": [
+"Badge removed",
+"Insignia retirada"
+],
+"Badge atualizada": [
+"Badge updated",
+"Insignia actualizada"
+],
+"Badge criada": [
+"Badge created",
+"Insignia creada"
 ]
 };

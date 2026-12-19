@@ -47,6 +47,8 @@ async function pagePerfil(view, token) {
         acao("Confirmar vínculo", () => mudar("/vincular", "POST", { id: par.id }), "fill"),
         acao("Cancelar", () => mudar("", "DELETE"))) :
         acao("Vincular " + rede, () => mudar("/iniciar", "POST", {}), "fill")));
+    const badges = new Map((data.definicoes || []).map(b => [b.id, b]));
+    const obter = id => badges.get(id) || { nome: rotulos[id] || id, icone: id, azul: azuis.includes(id) };
     const grupos = [true, false].map(azul => data.badges.filter(b => azuis.includes(b) === azul));
     const painel = el("div", { class: "stack" });
     let destaque = data.selectedBadge;
@@ -56,10 +58,10 @@ async function pagePerfil(view, token) {
       grupos.forEach((grupo, n) => {
         if (!grupo.length) return;
         const ordem = [...grupo].sort((a, b) => Number(b === destaque) - Number(a === destaque));
-        amostra.append(el("div", { class: "acoes" }, ordem.map(b => el("span", { class: "selo" + (n ? "" : " azul") }, b === destaque ? "★ " : "", rotulos[b]))));
+        amostra.append(el("div", { class: "acoes" }, ordem.map(b => seloBadge(obter(b), b === destaque))));
         painel.append(el("strong", {}, n ? "Badges brancas" : "Badges azuis"));
         grupo.forEach((b, i) => painel.append(el("div", { class: "linha" },
-          el("span", {}, rotulos[b]), ...setas(grupo, i, desenhar, rotulos[b]),
+          el("span", { "data-no-i18n": true }, obter(b).nome), ...setas(grupo, i, desenhar, obter(b).nome),
           acao(b === destaque ? "Tirar destaque" : "Destacar", () => { destaque = b === destaque ? null : b; desenhar(); }))));
       });
       if (!data.badges.length) return mount(painel, el("p", { class: "muted" }, "Você ainda não ganhou badges."));

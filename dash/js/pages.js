@@ -35,6 +35,7 @@ const SERVER_SECTIONS = [
 ];
 
 const TEAM_SECTIONS = [
+  { id: "badges", label: "Gerenciar badges", icon: "ri-award-line" },
   { id: "chat", label: "Chat ao vivo", icon: "ri-live-line" },
   { id: "servidores", label: "Todos os servidores", icon: "ri-server-line" },
   { id: "filtro", label: "Filtro global", icon: "ri-filter-3-line" },
