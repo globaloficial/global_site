@@ -114,6 +114,20 @@ function formatValue(campo, valor) {
   return String(valor);
 }
 
+function serverGroups(items, renderItem) {
+  const groups = [];
+  for (const platform of ["discord", "fluxer", "stoat"]) {
+    const servers = items.filter(item => item.plataforma === platform);
+    if (!servers.length) continue;
+    groups.push(el("section", { class: "server-group" },
+      el("h3", { "data-no-i18n": true },
+        el("img", { src: PLAT_ICONS[platform], width: 20, height: 20, alt: "" }),
+        PLATFORM_LABEL[platform], el("small", {}, servers.length)),
+      el("div", { class: "servers" }, servers.map(renderItem))));
+  }
+  return groups;
+}
+
 function serverLink(item) {
   const status = item.bloqueado ? badge("Bloqueado", "danger")
     : item.pausado ? badge("Pausado", "warn")
@@ -122,8 +136,8 @@ function serverLink(item) {
   return el("a", { class: "server", href: `#/s/${item.plataforma}/${item.id}` },
     avatar(item, "avatar--large"),
     el("span", { class: "server__info" },
-      el("strong", { class: "server__name" }, item.nome),
-      el("span", { class: "server__meta" }, badge(PLATFORM_LABEL[item.plataforma], "brand"), status)
+      el("strong", { class: "server__name", "data-no-i18n": true }, item.nome),
+      el("span", { class: "server__meta" }, status)
     ),
     icon("ri-arrow-right-s-line")
   );
@@ -144,7 +158,7 @@ async function pageServers(view, token, team) {
   }
   if (!isCurrent(token)) return;
 
-  const grid = el("div", { class: "servers" });
+  const grid = el("div", { class: "server-groups" });
   const search = el("input", { class: "input", type: "search", placeholder: "Buscar servidor", "aria-label": "Buscar servidor" });
 
   const draw = () => {
@@ -152,7 +166,7 @@ async function pageServers(view, token, team) {
     const itens = lista.filter((item) => item.nome.toLowerCase().includes(termo));
 
     mount(grid, ...(itens.length
-      ? itens.map(serverLink)
+      ? serverGroups(itens, serverLink)
       : [emptyState("ri-server-line", lista.length ? "Nenhum servidor encontrado" : "Nenhum servidor por aqui",
         lista.length ? "Tente buscar por outro nome." : "Você precisa ser Administrador ou ter Gerenciar Canais em um servidor onde o Global esteja. Peça a quem administra para adicionar o Global.")]));
   };

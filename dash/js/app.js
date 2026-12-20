@@ -12,6 +12,14 @@ function navLink(href, iconName, label, active) {
   return el("a", { class: "dnav__i", href, "aria-current": active ? "page" : null }, icon(iconName), el("span", {}, label));
 }
 
+function closePicker(restoreFocus = false) {
+  const menu = $("#srvmenu");
+  if (!menu || menu.hidden) return;
+  menu.hidden = true;
+  $("#srv").setAttribute("aria-expanded", "false");
+  if (restoreFocus) $("#srv").focus();
+}
+
 function renderSide(route) {
   const user = Session.user;
   const server = state.server?.servidor;
@@ -24,19 +32,27 @@ function renderSide(route) {
       el("small", { "data-no-i18n": true }, PLATFORM_LABEL[(server || user).plataforma])),
     template.lastElementChild.cloneNode(true));
   picker.onclick = async () => {
-    menu.hidden = !menu.hidden;
-    picker.setAttribute("aria-expanded", String(!menu.hidden));
-    if (menu.hidden) return;
-    mount(menu, el("button", { onclick: () => { location.hash = "#/"; menu.hidden = true; picker.setAttribute("aria-expanded", "false"); } }, "Seus servidores"));
+    if (!menu.hidden) return closePicker();
+    menu.hidden = false;
+    picker.setAttribute("aria-expanded", "true");
+    const list = el("div", { class: "server-groups" }, el("p", { class: "muted" }, "Carregando…"));
+    mount(menu, el("button", { type: "button", onclick: () => { location.hash = "#/"; } }, "Seus servidores"), list);
     try {
       const { servidores } = await apiRequest("/dash/servidores");
-      menu.append(...servidores.map(s => el("button", { onclick: () => {
-        location.hash = "#/s/" + s.plataforma + "/" + s.id;
-        menu.hidden = true;
-        picker.setAttribute("aria-expanded", "false");
-      } }, el("span", { "data-no-i18n": true }, s.nome), el("small", {}, PLATFORM_LABEL[s.plataforma]))));
-    } catch (e) { toast(e.message, "error"); }
+      const groups = serverGroups(servidores, s => el("button", {
+        type: "button",
+        "aria-current": server?.plataforma === s.plataforma && server.id === s.id ? "true" : null,
+        onclick: () => { location.hash = "#/s/" + s.plataforma + "/" + s.id; }
+      }, avatar(s), el("span", { class: "server__name", "data-no-i18n": true }, s.nome)));
+      mount(list, groups.length ? groups : el("p", { class: "muted" }, "Nenhum servidor por aqui"));
+    } catch (e) {
+      mount(list, el("p", { class: "alert" }, e.message));
+    }
   };
+  menu.onclick = e => {
+    if (e.target.closest("button")) closePicker(true);
+  };
+  mount($("#picker"), picker, menu);
   const grupo = nome => nav.append(el("div", { class: "dnav__titulo" }, nome));
   if (server) {
     grupo("Servidor");
@@ -73,7 +89,7 @@ function renderSide(route) {
   } }, icon("ri-logout-box-r-line"));
   const role = user.administrador ? "Administrador" : user.equipe ? "Equipe" : state.server?.permissoes.dono ? "Proprietário" : state.server?.permissoes.administrador ? "Administrador" : PLATFORM_LABEL[user.plataforma];
   const account = el("div", { class: "duser" }, avatar(user), el("span", {}, el("strong", { "data-no-i18n": true }, user.nome), el("small", {}, role)), logout);
-  mount($("#side"), picker, menu, nav, account);
+  mount($("#side"), nav, account);
   const banner = $("#banner");
   banner.hidden = !server;
   if (server) {
@@ -84,8 +100,6 @@ function renderSide(route) {
     mount(banner, el("span", { class: ativo ? "state on" : "state" }, status),
       el("p", { "data-no-i18n": true }, canal ? "#" + canal.nome + " · " + nomeModo(config.modoEnvio) : server.nome));
   }
-  const current = $("[aria-current]", nav);
-  if (current) nav.scrollLeft = current.offsetLeft - nav.offsetLeft - (nav.clientWidth - current.clientWidth) / 2;
 }
 
 async function loadServer(route, token) {
@@ -123,6 +137,7 @@ async function renderRoute() {
     history.replaceState(null, "", location.pathname + state.hash);
     return;
   }
+  $("#panel-menu").close();
   state.hash = location.hash;
   state.token = token;
   if (route.type !== "server") state.server = null;
@@ -179,6 +194,8 @@ function showLogin() {
   state.pending = {};
   barra();
   mount($("#view"));
+  $("#panel-menu").close();
+  mount($("#picker"));
   mount($("#side"));
   $("#shell").hidden = true;
   $("#login").hidden = false;
@@ -220,8 +237,23 @@ function init() {
   window.addEventListener("beforeunload", e => {
     if (Object.keys(state.pending).length) { e.preventDefault(); e.returnValue = ""; }
   });
+  const panel = $("#panel-menu");
+  const open = $("#panel-open");
+  open.onclick = () => {
+    panel.showModal();
+    open.setAttribute("aria-expanded", "true");
+    $("[aria-current]", panel)?.scrollIntoView({ block: "nearest" });
+  };
+  $("#panel-close").onclick = () => panel.close();
+  panel.onclose = () => open.setAttribute("aria-expanded", "false");
+  panel.onclick = e => {
+    if (e.target.closest("a") || (e.target === panel && e.clientX >= panel.getBoundingClientRect().right)) panel.close();
+  };
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#picker")) closePicker();
+  });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && $("#srvmenu") && !$("#srvmenu").hidden) $("#srv").click();
+    if (e.key === "Escape") closePicker(true);
   });
   window.addEventListener("hashchange", renderRoute);
 
