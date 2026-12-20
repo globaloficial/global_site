@@ -3,6 +3,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const lite = document.documentElement.classList.contains("lite");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(pointer: fine)").matches;
   const tr = (text) => (window.T ? window.T(text) : text);
@@ -29,7 +30,7 @@
         el.style.setProperty("--m", `${(inn * 118 - 18).toFixed(1)}%`);
         el.style.opacity = inn > 0.001 ? (1 - out).toFixed(3) : "0";
         el.style.transform = `translate3d(0,${((1 - inn) * 14 - out * 22).toFixed(1)}px,0)`;
-        el.style.filter = out > 0.02 ? `blur(${(out * 6).toFixed(1)}px)` : "none";
+        el.style.filter = !lite && out > 0.02 ? `blur(${(out * 6).toFixed(1)}px)` : "none";
       });
     };
 
@@ -311,8 +312,14 @@
     };
 
     const fade = (shift) => {
-      fx.forEach((el) => {
+      if (reduced) return;
+      const visiveis = [];
+      fx.forEach(el => {
         const r = el.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > 2 * vh) return;
+        visiveis.push([el, r]);
+      });
+      visiveis.forEach(([el, r]) => {
         const up = smooth(r.bottom + shift, 0, vh * 0.4);
         const down = 1 - smooth(r.top + shift, vh * 0.6, vh * 1.0);
         const o = up * down;
@@ -330,7 +337,7 @@
 
         el.dataset.fx = "1";
         el.style.opacity = o.toFixed(3);
-        el.style.filter = `blur(${((1 - o) * 5).toFixed(1)}px)`;
+        if (!lite) el.style.filter = `blur(${((1 - o) * 5).toFixed(1)}px)`;
         el.style.translate = `0 ${((1 - down) * 24 - (1 - up) * 18).toFixed(1)}px`;
       });
     };
@@ -345,7 +352,7 @@
       placeScene(p);
       copy.style.opacity = (1 - out).toFixed(3);
       copy.style.transform = `scale(${(1 + out * 0.42).toFixed(3)})`;
-      copy.style.filter = out > 0.02 ? `blur(${(out * 10).toFixed(1)}px)` : "none";
+      copy.style.filter = !lite && out > 0.02 ? `blur(${(out * 10).toFixed(1)}px)` : "none";
       copy.style.pointerEvents = out > 0.5 ? "none" : "";
 
       const so = smooth(p, 0.9, 0.96) * (1 - smooth(p, 0.985, 1));
@@ -374,7 +381,7 @@
 
     const step = () => {
       ticking = false;
-      cur = reduced ? scrollY : cur + (scrollY - cur) * 0.085;
+      cur = reduced ? scrollY : cur + (scrollY - cur) * (lite ? 0.22 : 0.085);
       if (Math.abs(scrollY - cur) < 0.4) cur = scrollY;
       update(cur);
       if (cur !== scrollY) request();

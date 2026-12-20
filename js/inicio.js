@@ -10,6 +10,17 @@
     return;
   }
 
-  document.documentElement.classList.add("veil");
+  const root = document.documentElement;
+  let tema;
+  try { tema = localStorage.getItem("tema"); } catch {}
+  if (tema !== "claro" && tema !== "escuro") tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+  root.dataset.tema = tema;
+
+  const conexao = navigator.connection || {};
+  const fraco = conexao.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+  if (fraco) root.classList.add("lite");
+
+  if (document.currentScript.hasAttribute("data-static")) return;
+  root.classList.add("veil");
   setTimeout(() => document.documentElement.classList.remove("veil"), 4000);
 })();
