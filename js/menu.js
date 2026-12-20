@@ -55,7 +55,7 @@
 
   function aplicar(tema, salvar = true) {
     root.dataset.tema = tema;
-    if (salvar) { try { localStorage.setItem("tema", tema); } catch {} }
+    if (salvar) { try { sessionStorage.setItem("tema", tema); } catch {} }
     rotulo();
     document.dispatchEvent(new CustomEvent("tema:change", { detail: tema }));
   }
@@ -86,12 +86,14 @@
   const sistema = matchMedia("(prefers-color-scheme: dark)");
   function sincronizar() {
     let tema;
-    try { tema = localStorage.getItem("tema"); } catch { return; }
+    try { tema = sessionStorage.getItem("tema"); } catch { return; }
     if (tema !== "claro" && tema !== "escuro") tema = sistema.matches ? "escuro" : "claro";
     if (tema !== root.dataset.tema) aplicar(tema, false);
   }
-  sistema.addEventListener("change", sincronizar);
-  addEventListener("storage", e => { if (!e.key || e.key === "tema") sincronizar(); });
+  sistema.addEventListener("change", () => {
+    try { sessionStorage.removeItem("tema"); } catch {}
+    aplicar(sistema.matches ? "escuro" : "claro", false);
+  });
   addEventListener("pageshow", e => { if (e.persisted) sincronizar(); });
 
   const pages = [

@@ -12,7 +12,7 @@
 
   const root = document.documentElement;
   let tema;
-  try { tema = localStorage.getItem("tema"); } catch {}
+  try { tema = sessionStorage.getItem("tema"); } catch {}
   if (tema !== "claro" && tema !== "escuro") tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
   root.dataset.tema = tema;
 

@@ -90,7 +90,7 @@
     ".am-sub{margin-top:8px;font-size:15px;color:var(--muted)}" +
     ".am-choices{display:grid;gap:10px;margin-top:22px}" +
     ".am-choice{display:flex;align-items:center;gap:14px;width:100%;padding:15px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:left;font-size:17px;font-weight:600;transition:background .25s ease,border-color .25s ease,transform .35s var(--ease)}" +
-    ".am-choice:hover{background:rgba(255,255,255,.07);border-color:rgba(142,166,255,.5);transform:translateX(4px)}" +
+    ".am-choice:hover{background:rgba(255,255,255,.07);border-color:rgba(3,48,239,.5);transform:translateX(4px)}" +
     ".am-choice i{margin-left:auto;font-style:normal;color:var(--muted);transition:transform .35s var(--ease),color .25s ease}" +
     ".am-choice:hover i{transform:translateX(4px);color:var(--ink)}" +
     ".am-dot{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font-size:17px;font-weight:700;color:#fff;overflow:hidden;background:#0f0f12}" +
@@ -107,7 +107,7 @@
     ".am-steps{counter-reset:s}" +
     ".am-steps li{padding-left:34px}" +
     ".am-steps li::before{counter-increment:s;content:counter(s);left:0;top:0;width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--brand)}" +
-    ".am-cmd{display:inline-block;margin-top:2px;padding:6px 12px;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;color:var(--pale);background:rgba(3,48,239,.2);border:1px solid rgba(142,166,255,.3)}" +
+    ".am-cmd{display:inline-block;margin-top:2px;padding:6px 12px;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;color:var(--pale);background:rgba(3,48,239,.2);border:1px solid rgba(3,48,239,.3)}" +
     ".am-actions{display:flex;gap:10px;margin-top:24px}" +
     ".am-actions .btn{flex:1;justify-content:center}" +
     ".am-back-btn{padding:0 20px;height:48px;border-radius:999px;border:1px solid var(--line-2);font-weight:600;color:var(--muted);transition:background .25s ease,color .25s ease}" +
