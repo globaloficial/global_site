@@ -1,6 +1,6 @@
 # Política de Privacidade do Global
 
-Última atualização: 15 de novembro de 2026.
+Última atualização: 20 de dezembro de 2026.
 
 O Global é um bot do [Fluxer](https://fluxer.app) criado para o público brasileiro, que também funciona no Discord e no Stoat. Ele conecta comunidades em um chat global: o que alguém escreve no canal conectado de um servidor é retransmitido para os canais conectados dos outros servidores, sejam eles do Fluxer, do Discord ou do Stoat.
 
@@ -20,7 +20,7 @@ Cada plataforma tem as próprias regras e a própria política de privacidade, q
 
 | Dado | Para que serve | Por quanto tempo |
 | --- | --- | --- |
-| Mensagens enviadas no canal global: texto, anexos, figurinhas, nome, avatar, ID do autor, nome e ícone do servidor | Retransmitir a mensagem para os outros servidores conectados | O bot não guarda o conteúdo. Ele só passa adiante, e as cópias ficam nos servidores de destino, onde seguem as regras de cada servidor e do Fluxer |
+| Mensagens enviadas no canal global: texto, anexos, figurinhas, nome, avatar, ID do autor, nome e ícone do servidor | Retransmitir mensagens e moderar o chat público | Para moderação, o Global guarda por até 7 dias o texto e os links das mensagens públicas, o horário, a plataforma, os dados do autor e do servidor e o tipo de anexo. Só a equipe acessa o histórico. Os arquivos e as mensagens de pontes privadas ficam de fora. As cópias nos canais seguem as regras de cada servidor e plataforma. |
 | Vínculo entre original e cópias: IDs da mensagem, do canal, do servidor e do autor, e a hora | Sincronizar edição, exclusão e resposta, e permitir denúncias | 7 dias, depois apagado automaticamente |
 | Perfil do usuário: ID, selos (badges), selo escolhido e se é da equipe | Mostrar selos e o perfil | Até o usuário pedir a exclusão |
 | Configuração do servidor: ID do servidor, plataforma (Fluxer, Discord ou Stoat), ID do canal conectado, pausa, filtros, cor, ícone, modo de envio, dados do webhook e identificadores do painel de configuração | Fazer o chat global funcionar naquele servidor | Até a exclusão ser pedida pelo servidor |
@@ -33,11 +33,11 @@ O bot lê os comandos (prefixo `g.` no Fluxer e no Stoat, ou `/` no Discord) e a
 
 ## Pontes
 
-As pontes são conexões privadas entre canais escolhidos por quem as cria, separadas do chat global. Quem tem o código da ponte pode entrar nela, e as mensagens de um canal da ponte são retransmitidas para os outros canais da mesma ponte, no Fluxer, no Discord ou no Stoat. Essas mensagens passam pelos mesmos filtros e pela mesma verificação de mídia do chat global e seguem as mesmas regras de retenção da tabela acima. Por isso, não compartilhe o código de uma ponte com quem você não quer que participe dela.
+As pontes são conexões privadas entre canais escolhidos por quem as cria, separadas do chat global. Quem tem o código da ponte pode entrar nela, e as mensagens de um canal da ponte são retransmitidas para os outros canais da mesma ponte, no Fluxer, no Discord ou no Stoat. Essas mensagens passam pelos mesmos filtros e pela mesma verificação de mídia do chat global e ficam fora do histórico de moderação. Os vínculos entre originais e cópias duram 7 dias. Por isso, não compartilhe o código de uma ponte com quem você não quer que participe dela.
 
 ## Arquivos, imagens e figurinhas
 
-Como as mensagens são entregues por webhook, o bot baixa os anexos temporariamente na memória (até 4 arquivos de 8 MB) e os reenvia. Nada é gravado em disco nem no banco de dados. O que não couber nesse limite é enviado como link.
+Como as mensagens são entregues por webhook, o bot baixa os anexos temporariamente na memória (até 4 arquivos de 8 MB) e os reenvia. Os arquivos não são gravados em disco nem no banco de dados. O que não couber nesse limite é enviado como link.
 
 ## Verificação de conteúdo impróprio (NSFW)
 

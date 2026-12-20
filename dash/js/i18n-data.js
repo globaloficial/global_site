@@ -2603,6 +2603,22 @@ window.I18N_DATA = {
 "Accounts and badges",
 "Cuentas e insignias"
 ],
+"Mais recentes": [
+"Newer messages",
+"Más recientes"
+],
+"Mais antigas": [
+"Older messages",
+"Más antiguas"
+],
+"Voltar ao vivo": [
+"Back to live chat",
+"Volver al chat en vivo"
+],
+"Mensagens públicas dos últimos 7 dias. Pontes privadas ficam de fora.": [
+"Public messages from the last 7 days. Private bridges are excluded.",
+"Mensajes públicos de los últimos 7 días. Se excluyen los puentes privados."
+],
 "Chat ao vivo": [
 "Live chat",
 "Chat en vivo"

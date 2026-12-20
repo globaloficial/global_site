@@ -90,7 +90,7 @@
       <span class="label" data-reveal="up">Política de Privacidade</span>
       <h1 data-split>Sua privacidade, <em>sem letras miúdas</em></h1>
       <p class="lead" data-reveal="up" style="--d:380ms;max-width:760px">O Global é um bot do <a href="https://fluxer.app" target="_blank" rel="noopener noreferrer">Fluxer</a> criado para o público brasileiro, que também funciona no Discord e no Stoat. Ele conecta comunidades em um chat global: o que alguém escreve no canal conectado de um servidor é retransmitido para os canais conectados dos outros servidores, sejam eles do Fluxer, do Discord ou do Stoat.</p>
-    <div class="policy-meta" data-reveal="up" style="--d:480ms"><span class="pill-l"><b>Última atualização</b> 15 de novembro de 2026</span><a class="pill-l" href="https://github.com/Global-APP/global/blob/main/PRIVACIDADE.md" target="_blank" rel="noopener noreferrer">Ver no GitHub</a></div>
+    <div class="policy-meta" data-reveal="up" style="--d:480ms"><span class="pill-l"><b>Última atualização</b> 20 de dezembro de 2026</span><a class="pill-l" href="https://github.com/Global-APP/global/blob/main/PRIVACIDADE.md" target="_blank" rel="noopener noreferrer">Ver no GitHub</a></div>
     </div>
   </section>
 
@@ -132,7 +132,7 @@
               <table class="data-table">
                 <thead><tr><th>Dado</th><th>Para que serve</th><th>Por quanto tempo</th></tr></thead>
                 <tbody>
-            <tr><td data-label="Dado">Mensagens enviadas no canal global: texto, anexos, figurinhas, nome, avatar, ID do autor, nome e ícone do servidor</td><td data-label="Para que serve">Retransmitir a mensagem para os outros servidores conectados</td><td data-label="Por quanto tempo">O bot não guarda o conteúdo, só passa adiante. As cópias ficam nos servidores de destino, onde seguem as regras de cada servidor e do Fluxer</td></tr>
+            <tr><td data-label="Dado">Mensagens enviadas no canal global: texto, anexos, figurinhas, nome, avatar, ID do autor, nome e ícone do servidor</td><td data-label="Para que serve">Retransmitir mensagens e moderar o chat público</td><td data-label="Por quanto tempo">Para moderação, o Global guarda por até 7 dias o texto e os links das mensagens públicas, o horário, a plataforma, os dados do autor e do servidor e o tipo de anexo. Só a equipe acessa o histórico. Os arquivos e as mensagens de pontes privadas ficam de fora. As cópias nos canais seguem as regras de cada servidor e plataforma.</td></tr>
             <tr><td data-label="Dado">Vínculo entre original e cópias: IDs da mensagem, do canal, do servidor e do autor, e a hora</td><td data-label="Para que serve">Sincronizar edição, exclusão e resposta, e permitir denúncias</td><td data-label="Por quanto tempo">7 dias, depois apagado automaticamente</td></tr>
             <tr><td data-label="Dado">Perfil do usuário: ID, selos (badges), selo escolhido e se é da equipe</td><td data-label="Para que serve">Mostrar selos e o perfil</td><td data-label="Por quanto tempo">Até o usuário pedir a exclusão</td></tr>
             <tr><td data-label="Dado">Configuração do servidor: ID do servidor, plataforma (Fluxer, Discord ou Stoat), ID do canal conectado, pausa, filtros, cor, ícone, modo de envio, dados do webhook e identificadores do painel de configuração</td><td data-label="Para que serve">Fazer o chat global funcionar naquele servidor</td><td data-label="Por quanto tempo">Até a exclusão ser pedida pelo servidor</td></tr>
@@ -148,13 +148,13 @@
 
           <section class="article__section" id="pontes">
             <h2>Pontes</h2>
-            <p>As pontes são conexões privadas entre canais escolhidos por quem as cria, separadas do chat global. Quem tem o código da ponte pode entrar nela, e as mensagens de um canal da ponte são retransmitidas para os outros canais da mesma ponte, no Fluxer, no Discord ou no Stoat. Essas mensagens passam pelos mesmos filtros e pela mesma verificação de mídia do chat global e seguem as mesmas regras de retenção da tabela acima.</p>
+            <p>As pontes são conexões privadas entre canais escolhidos por quem as cria, separadas do chat global. Quem tem o código da ponte pode entrar nela, e as mensagens de um canal da ponte são retransmitidas para os outros canais da mesma ponte, no Fluxer, no Discord ou no Stoat. Essas mensagens passam pelos mesmos filtros e pela mesma verificação de mídia do chat global e ficam fora do histórico de moderação. Os vínculos entre originais e cópias duram 7 dias.</p>
             <div class="note"><strong>Cuidado com o código</strong>Não compartilhe o código de uma ponte com quem você não quer que participe dela.</div>
           </section>
 
           <section class="article__section" id="arquivos">
             <h2>Arquivos, imagens e figurinhas</h2>
-            <p>Como as mensagens são entregues por webhook, o bot baixa os anexos temporariamente na memória (até 4 arquivos de 8 MB) e os reenvia. Nada é gravado em disco nem no banco de dados. O que não couber nesse limite é enviado como link.</p>
+            <p>Como as mensagens são entregues por webhook, o bot baixa os anexos temporariamente na memória (até 4 arquivos de 8 MB) e os reenvia. Os arquivos não são gravados em disco nem no banco de dados. O que não couber nesse limite é enviado como link.</p>
           </section>
 
           <section class="article__section" id="nsfw">

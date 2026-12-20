@@ -120,9 +120,7 @@ function serverGroups(items, renderItem) {
     const servers = items.filter(item => item.plataforma === platform);
     if (!servers.length) continue;
     groups.push(el("section", { class: "server-group" },
-      el("h3", { "data-no-i18n": true },
-        el("img", { src: PLAT_ICONS[platform], width: 20, height: 20, alt: "" }),
-        PLATFORM_LABEL[platform], el("small", {}, servers.length)),
+      el("h3", { class: "dnav__titulo", "data-no-i18n": true }, PLATFORM_LABEL[platform]),
       el("div", { class: "servers" }, servers.map(renderItem))));
   }
   return groups;
