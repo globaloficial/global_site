@@ -242,8 +242,8 @@ function pageFilters(view) {
       ajuste("filtrarLinks", "Filtro de links", "Bloqueia links nas mensagens enviadas e recebidas.")));
 }
 
-function pageMessages(view) {
-  const { config, permissoes } = state.server;
+function pageMessages(view, token) {
+  const { config } = state.server;
   const modos = el("div", { class: "seg seg--s" });
   const preview = el("div", { class: "prev" });
   const icone = ajuste("mostrarIcone", "Mostrar o ícone do servidor", "Aparece no rodapé do cartão.");
@@ -267,7 +267,7 @@ function pageMessages(view) {
     el("div", { class: "grid2" }, card("Modo de envio", null, modos, icone,
       ajuste("ocultarPerfil", "Mostrar o perfil", "Inclui o link para o perfil nas mensagens enviadas.", true), recebidas),
       card("Prévia", null, preview)),
-    permissoes.dono && card(null, null, editorLayout(config.layout, layout => saveServer({ ...state.pending, layout }))));
+    editorPorDestino(token));
 }
 
 function pageLogs(view, token) {
