@@ -72,7 +72,96 @@ async function pagePerfil(view, token) {
   } catch (e) { if (isCurrent(token)) toast(e.message, "error"); }
 }
 
+function editorPorDestino(token) {
+  const { servidor, config, permissoes } = state.server;
+  const base = `/dash/servidores/${servidor.plataforma}/${servidor.id}`;
+  const seletor = el("select", { class: "sel", onchange: mostrar });
+  const campos = el("div");
+  const aviso = el("div", { class: "muted", role: "status" });
+  const painel = el("details", { class: "editor", hidden: !permissoes.dono },
+    el("summary", {}, "Personalizar mensagem"),
+    el("label", { class: "field" }, el("span", {}, "Destino"), seletor),
+    aviso, campos);
+  const bloco = card(null, null, painel);
+  bloco.hidden = painel.hidden;
+  const destinos = new Map();
+
+  function adicionar(id, nome, layout, url, grupo) {
+    destinos.set(id, { layout, url });
+    grupo.append(el("option", { value: id, "data-no-i18n": grupo !== seletor }, nome));
+  }
+
+  function mostrar() {
+    const destino = destinos.get(seletor.value);
+    if (!destino) return;
+    if (!destino.editor) {
+      destino.editor = camposLayout(destino.layout, async layout => {
+        if (state.salvando || !isCurrent(token)) return;
+        state.salvando = true;
+        $("#saveb").disabled = true;
+        painel.inert = true;
+        try {
+          const dados = await apiRequest(destino.url, { method: "PATCH", body: { layout } });
+          if (!isCurrent(token)) return;
+          if (destino.url === base) config.layout = dados.config.layout;
+          destino.layout = layout;
+          destino.editor = null;
+          mostrar();
+          toast(destino.url === base ? "Formato do chat global salvo" : "Layout da ponte salvo");
+        } catch (error) {
+          if (isCurrent(token)) toast(error.message, "error");
+        } finally {
+          painel.inert = false;
+          $("#saveb").disabled = false;
+          state.salvando = false;
+        }
+      });
+    }
+    mount(campos, destino.editor);
+  }
+
+  if (permissoes.dono) {
+    adicionar("global", "Chat global", config.layout, base, seletor);
+    mostrar();
+  }
+
+  async function carregarPontes() {
+    mount(aviso, "Carregando pontes…");
+    try {
+      const { pontes } = await apiRequest(base + "/pontes");
+      if (!isCurrent(token)) return;
+      const grupo = el("optgroup", { label: "Pontes" });
+      for (const ponte of pontes) {
+        if (!ponte.editarLayout) continue;
+        const canal = ponte.participantes.find(p => p.eu)?.canalNome;
+        const nome = ponte.nome + (canal ? " · #" + canal : "");
+        adicionar(ponte.codigo, nome, ponte.layout, base + "/pontes/" + encodeURIComponent(ponte.codigo), grupo);
+      }
+      aviso.hidden = true;
+      if (!grupo.children.length) return;
+      seletor.append(grupo);
+      bloco.hidden = painel.hidden = false;
+      mostrar();
+    } catch (error) {
+      if (!isCurrent(token)) return;
+      bloco.hidden = false;
+      if (!permissoes.dono) mount(bloco, aviso);
+      mount(aviso, error.message, acao("Tentar novamente", () => {
+        if (!permissoes.dono) mount(bloco, painel);
+        painel.append(aviso, campos);
+        carregarPontes();
+      }));
+    }
+  }
+  carregarPontes();
+  return bloco;
+}
+
 function editorLayout(layout, salvar) {
+  return el("details", { class: "editor" }, el("summary", {}, "Personalizar mensagem"), camposLayout(layout, salvar));
+}
+
+function camposLayout(layout, salvar) {
   const modelo = modeloSalvo(layout);
   const autor = el("input", { class: "input", spellcheck: "false", value: modelo.autor });
   const corpo = el("textarea", { class: "input", rows: 4, spellcheck: "false" }, modelo.corpo);
@@ -110,7 +199,7 @@ function editorLayout(layout, salvar) {
   }
   atualizar();
   const nomes = ["$badge", "$plataform", "$nickname", "$username"];
-  return el("details", { class: "editor" }, el("summary", {}, "Personalizar mensagem"),
+  return el("div", { class: "stack" },
     el("p", { class: "muted" }, "Use $badge e $nickname no autor e $message na mensagem. $username é opcional. Clique numa função para inserir no cursor."),
     campo("Autor", autor, nomes), campo("Mensagem", corpo, ["$message", "$servername", "$profile{Ver perfil}", ...nomes]),
     aviso, preview, el("p", { class: "muted" }, "Ficou com dúvidas? ",
