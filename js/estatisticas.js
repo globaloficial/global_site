@@ -2,21 +2,15 @@
   const { $, $$, esc, tr, lang } = window.Util;
   const URL_STATS = "/api/stats";
   const VISIBLE = 3;
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let number = new Intl.NumberFormat(lang()).format;
-  document.addEventListener("i18n:change", () => { number = new Intl.NumberFormat(lang()).format; });
+  const number = (value) => Number(value).toLocaleString(lang());
   let last = "";
 
   const animate = (el, to) => {
     const from = Number(el.dataset.value) || 0;
     const start = performance.now();
-    const duration = 720;
+    const duration = 1200;
 
     el.dataset.value = to;
-    if (from === to || motion.matches || document.documentElement.classList.contains("lite")) {
-      el.textContent = number(to);
-      return;
-    }
 
     const frame = (now) => {
       const t = Math.min(1, (now - start) / duration);

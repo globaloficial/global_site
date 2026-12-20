@@ -20,7 +20,6 @@
     uniform sampler2D title;
     uniform vec4 bounds;
     uniform float ink;
-    uniform float dark;
     const vec3 blue = vec3(0.012, 0.188, 0.937);
 
     float square(float x) { return x * x; }
@@ -59,11 +58,10 @@
       float g = bevel(back, 15.0);
       vec2 bend = 0.033 * thickness * (u.xy - v.xy) - point * 0.048 + u.xy * 0.081 * e;
       vec2 uv = (cube.xy + (point + bend) * cube.z - bounds.xy) / bounds.zw;
-      vec3 bg = mix(mix(vec3(1.0), vec3(0.047, 0.055, 0.075), dark), texture2D(title, uv).rgb, ink);
+      vec3 bg = mix(vec3(1.0), texture2D(title, uv).rgb, ink);
       float light = clamp(0.49 - u.y * 0.4 - u.x * 0.28 - v.y * 0.12, 0.0, 1.0);
       float density = 0.45 + 0.15 * thickness + 0.064 * point.y + 0.21 * (0.5 - light);
       vec3 color = bg * (1.0 - vec3(0.97, 0.81, 0.055) * density) + blue * 0.055;
-      color += dark * vec3(0.025, 0.135, 0.64) * density;
       float sheen = 0.085 * light + 0.065 * exp(-square((point.y + 0.4 * point.x + 0.8) * 3.0))
                   + 0.09 * exp(-square((point.y - 0.45 * point.x - 1.0) * 5.0));
       color = mix(color, vec3(1.0), sheen);
@@ -99,7 +97,6 @@
     const cube = uniform("cube");
     const rotation = uniform("rotation");
     const ink = uniform("ink");
-    const dark = uniform("dark");
     const bounds = uniform("bounds");
     const corner = gl.getAttribLocation(program, "corner");
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -118,7 +115,7 @@
 
     return {
       resize(width, height) {
-        const scale = Math.min(devicePixelRatio, 1.6, Math.sqrt(1600000 / (width * height)));
+        const scale = Math.min(Math.max(1.35, devicePixelRatio), 2, Math.sqrt(2100000 / (width * height)));
         canvas.width = Math.round(width * scale);
         canvas.height = Math.round(height * scale);
         gl.viewport(0, 0, canvas.width, canvas.height);
@@ -131,8 +128,7 @@
         label.width = Math.ceil(w * scale);
         label.height = Math.ceil(h * scale);
         ctx.scale(scale, scale);
-        gl.uniform1f(dark, document.documentElement.dataset.theme === "dark" ? 1 : 0);
-        ctx.fillStyle = css.getPropertyValue("--bg").trim();
+        ctx.fillStyle = "#fff";
         ctx.fillRect(0, 0, w + 1, h + 1);
         ctx.fillStyle = css.color;
         ctx.font = css.fontWeight + " " + css.fontSize + " " + css.fontFamily;
@@ -199,13 +195,12 @@
     const canvas = document.createElement("canvas");
     const matrix = new Float32Array(9);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const lite = document.documentElement.classList.contains("lite");
     let renderer;
-    try { if (!lite && !motion.matches) renderer = glass(canvas, title); } catch {}
+    try { renderer = glass(canvas, title); } catch {}
     if (renderer) layer.append(canvas);
     else renderer = fallback(layer);
     let width, height, progress = 0, fade = 0, frame = 0, last = 0, time = 0;
-    let visibility = lite || motion.matches ? 1 : 0;
+    let visibility = motion.matches ? 1 : 0;
 
     function request() {
       if (!frame && progress < 0.85 && !document.hidden) frame = requestAnimationFrame(paint);
@@ -221,9 +216,9 @@
     function paint(now) {
       frame = 0;
       if (progress >= 0.85 || document.hidden || !width || !height) return;
-      if (!motion.matches && !lite && renderer.start) {
+      if (!motion.matches) {
         request();
-        if (now - last < 1000 / 30 - 1) return;
+        if (now - last < 1000 / 60 - 1) return;
         time += Math.min(50, now - last) / 1000;
         last = now;
       }
@@ -281,7 +276,6 @@
     }, { once: true });
     document.fonts.ready.then(resize);
     document.addEventListener("i18n:change", resize);
-    document.addEventListener("theme:change", resize);
     document.addEventListener("visibilitychange", request);
     motion.addEventListener("change", request);
     addEventListener("resize", resize);
