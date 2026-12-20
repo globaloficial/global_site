@@ -30,62 +30,7 @@
     return link.lastElementChild;
   });
 
-  const theme = document.createElement("div");
-  theme.className = "theme";
-  theme.setAttribute("data-no-i18n", "");
-  theme.innerHTML = `<button type="button" aria-controls="theme-options" aria-expanded="false">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
-    <path d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z"/></svg>
-  </button><div id="theme-options" role="group" hidden></div>`;
-  const trigger = theme.firstElementChild;
-  const options = theme.lastElementChild;
-  const modes = ["auto", "light", "dark"];
-  const choices = modes.map(mode => {
-    const item = document.createElement("button");
-    item.type = "button";
-    item.addEventListener("click", () => {
-      document.dispatchEvent(new CustomEvent("theme:select", { detail: mode }));
-      toggleTheme(false);
-      trigger.focus();
-    });
-    options.append(item);
-    return item;
-  });
-
-  function toggleTheme(open) {
-    options.hidden = !open;
-    trigger.setAttribute("aria-expanded", String(open));
-  }
-
-  function labelTheme() {
-    const root = document.documentElement;
-    const labels = ({
-      en: ["Theme", "System", "Light", "Dark"],
-      es: ["Tema", "Sistema", "Claro", "Oscuro"]
-    })[root.lang] || ["Tema", "Sistema", "Claro", "Escuro"];
-    trigger.title = labels[0] + " · " + labels[modes.indexOf(root.dataset.mode) + 1];
-    trigger.setAttribute("aria-label", trigger.title);
-    options.setAttribute("aria-label", labels[0]);
-    choices.forEach((item, index) => {
-      item.textContent = labels[index + 1];
-      item.setAttribute("aria-pressed", String(root.dataset.mode === modes[index]));
-    });
-  }
-
-  trigger.addEventListener("click", () => toggleTheme(options.hidden));
-  document.addEventListener("theme:change", labelTheme);
-  theme.addEventListener("keydown", e => {
-    if (e.key === "Escape" && !options.hidden) {
-      toggleTheme(false);
-      trigger.focus();
-    }
-  });
-  for (const event of ["click", "focusin"]) document.addEventListener(event, e => {
-    if (!options.hidden && !theme.contains(e.target)) toggleTheme(false);
-  }, true);
-
   function translate() {
-    labelTheme();
     const language = document.documentElement.lang;
     const i = language === "en" ? 2 : language === "es" ? 3 : 1;
     const label = ["", "Menu de páginas", "Page menu", "Menú de páginas"][i];
@@ -100,7 +45,7 @@
   }
 
   translate();
-  lang.after(theme, menu);
+  lang.after(menu);
   document.addEventListener("i18n:change", translate);
   button.addEventListener("click", () => toggle(nav.hidden));
   document.addEventListener("click", e => {

@@ -11,12 +11,9 @@ window.initPartnerStage = function (scene, partners, join) {
   let frame = 0;
   let drag = null;
 
-  const lite = document.documentElement.classList.contains("lite");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const icon = (partner) => {
-    if (/\.(mp4|webm|gif)$/.test(partner.icon || "") && (lite || motion.matches)) return `<span class="pcard__icon">${esc(partner.name[0])}</span>`;
-    if (/\.(mp4|webm)$/.test(partner.icon || "")) return `<video class="pcard__icon" src="${esc(partner.icon)}" preload="none" muted loop playsinline></video>`;
-    if (partner.icon) return `<img class="pcard__icon" loading="lazy" decoding="async" src="${esc(partner.icon)}" alt="" width="68" height="68" draggable="false">`;
+    if (/\.(mp4|webm)$/.test(partner.icon || "")) return `<video class="pcard__icon" src="${esc(partner.icon)}" autoplay muted loop playsinline></video>`;
+    if (partner.icon) return `<img class="pcard__icon" src="${esc(partner.icon)}" alt="" width="68" height="68" draggable="false">`;
 
     return `<span class="pcard__icon">${esc(partner.name[0])}</span>`;
   };
@@ -26,33 +23,11 @@ window.initPartnerStage = function (scene, partners, join) {
     const el = document.createElement("article");
 
     el.className = last ? "pcard pcard--join pcard3d" : "pcard pcard3d";
-    el.innerHTML = `${last ? "" : `<div class="pcard__banner"${partner.banner ? ` data-banner="${esc(partner.banner)}"` : ""}></div>`}<div class="pcard__body">${last ? "" : icon(partner)}<h3>${esc(partner.name)}</h3><p>${esc(partner.description)}</p><a class="btn ${last ? "btn--white" : "btn--ghost"} btn--sm" style="margin:0" href="${esc(partner.invite)}" target="_blank" rel="noopener noreferrer">${esc(tr(partner.label || "Entrar no servidor"))}${arrow}</a></div>`;
+    el.innerHTML = `${last ? "" : `<div class="pcard__banner"${partner.banner ? ` style="background-image:url('${esc(partner.banner)}')"` : ""}></div>`}<div class="pcard__body">${last ? "" : icon(partner)}<h3>${esc(partner.name)}</h3><p>${esc(partner.description)}</p><a class="btn ${last ? "btn--white" : "btn--ghost"} btn--sm" style="margin:0" href="${esc(partner.invite)}" target="_blank" rel="noopener noreferrer">${esc(tr(partner.label || "Entrar no servidor"))}${arrow}</a></div>`;
     track.append(el);
 
     return el;
   });
-
-  const links = cards.map(card => card.querySelector("a"));
-  const media = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (target.dataset.banner) {
-        if (!isIntersecting) continue;
-        target.style.backgroundImage = 'url("' + target.dataset.banner + '")';
-        media.unobserve(target);
-      } else if (isIntersecting && !document.hidden && !motion.matches && !lite) {
-        target.play().catch(() => {});
-      } else {
-        target.pause();
-      }
-    }
-  });
-  scene.querySelectorAll("[data-banner],video").forEach(el => media.observe(el));
-  const refresh = () => scene.querySelectorAll("video").forEach(el => {
-    media.unobserve(el);
-    media.observe(el);
-  });
-  document.addEventListener("visibilitychange", refresh);
-  motion.addEventListener("change", refresh);
 
   const gap = () => (scene.clientWidth < 640 ? scene.clientWidth * 0.62 : 300);
 
@@ -74,15 +49,13 @@ window.initPartnerStage = function (scene, partners, join) {
       el.style.opacity = opacity.toFixed(3);
       el.style.zIndex = String(100 - Math.round(a * 10));
       el.style.pointerEvents = a < 0.5 ? "auto" : "none";
-      const index = a < 0.5 ? 0 : -1;
-      if (links[i].tabIndex !== index) links[i].tabIndex = index;
       el.classList.toggle("on", a < 0.5);
     });
   };
 
   const loop = () => {
     frame = 0;
-    pos = motion.matches ? target : pos + (target - pos) * (lite ? 0.35 : 0.2);
+    pos += (target - pos) * 0.12;
 
     if (Math.abs(target - pos) < 0.0008) pos = target;
 

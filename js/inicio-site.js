@@ -4,9 +4,7 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lite = document.documentElement.classList.contains("lite");
-  const simple = reduced || lite;
-  const fine = !simple && matchMedia("(pointer: fine)").matches;
+  const fine = matchMedia("(pointer: fine)").matches;
   const tr = (text) => (window.T ? window.T(text) : text);
   const lang = () => document.documentElement.lang || "pt-BR";
 
@@ -31,7 +29,7 @@
         el.style.setProperty("--m", `${(inn * 118 - 18).toFixed(1)}%`);
         el.style.opacity = inn > 0.001 ? (1 - out).toFixed(3) : "0";
         el.style.transform = `translate3d(0,${((1 - inn) * 14 - out * 22).toFixed(1)}px,0)`;
-        el.style.filter = !simple && out > 0.02 ? `blur(${(out * 6).toFixed(1)}px)` : "none";
+        el.style.filter = out > 0.02 ? `blur(${(out * 6).toFixed(1)}px)` : "none";
       });
     };
 
@@ -62,7 +60,7 @@
 
     ["wheel", "touchstart", "keydown", "mousedown"].forEach((name) => addEventListener(name, stop, { passive: true }));
 
-    setTimeout(() => hint.classList.add("on"), simple ? 0 : 380);
+    setTimeout(() => hint.classList.add("on"), 1500);
 
     const marks = [[0, 0], [0.2, 3], [0.34, 6.5], [0.5, 10], [0.58, 11.5], [0.7, 16], [0.79, 21.5], [0.92, 24.5], [0.965, 26.5]];
 
@@ -82,10 +80,6 @@
     hint.addEventListener("click", () => {
       const top = hero.offsetTop;
       const span = hero.offsetHeight - innerHeight;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        scrollTo(0, top + span * 0.965);
-        return;
-      }
       const began = performance.now();
       const total = marks[marks.length - 1][1];
 
@@ -124,7 +118,7 @@
     addEventListener("scroll", arm, { passive: true });
     nudge.addEventListener("click", () => {
       nudge.classList.remove("on");
-      scrollBy({ top: innerHeight * 1.1, behavior: reduced ? "auto" : "smooth" });
+      scrollBy({ top: innerHeight * 1.1, behavior: "smooth" });
     });
     arm();
   }
@@ -253,12 +247,13 @@
 
   function initStats() {
     const targets = $$("[data-stat]");
+    const format = (n) => Number(n).toLocaleString(lang());
+
     const run = (el, to) => {
-      const format = new Intl.NumberFormat(lang()).format;
-      if (simple) { el.textContent = format(to); return; }
+      if (reduced) { el.textContent = format(to); return; }
       const start = performance.now();
       const tick = (now) => {
-        const p = Math.min((now - start) / 750, 1);
+        const p = Math.min((now - start) / 1400, 1);
 
         el.textContent = format(Math.round(to * (1 - (1 - p) ** 3)));
         if (p < 1) requestAnimationFrame(tick);
@@ -308,7 +303,6 @@
     let ticking = false;
 
     const measure = () => {
-      prevFlow = prevHero = undefined;
       vh = innerHeight;
       heroTop = hero.offsetTop;
       heroSpan = hero.offsetHeight - vh;
@@ -316,46 +310,42 @@
       flowSpan = flow.offsetHeight - vh;
     };
 
-    if (!simple && window.IntersectionObserver) {
-      const reveal = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          reveal.unobserve(entry.target);
-          entry.target.classList.add("fx-enter");
-        }
-      });
-      fx.forEach(el => reveal.observe(el));
-    }
+    const fade = (shift) => {
+      fx.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const up = smooth(r.bottom + shift, 0, vh * 0.4);
+        const down = 1 - smooth(r.top + shift, vh * 0.6, vh * 1.0);
+        const o = up * down;
 
-    let prevHero, prevFlow, prevIntro;
+        if (o > 0.995) {
+          if (el.dataset.fx) {
+            el.style.opacity = "";
+            el.style.filter = "";
+            el.style.translate = "";
+            delete el.dataset.fx;
+          }
+
+          return;
+        }
+
+        el.dataset.fx = "1";
+        el.style.opacity = o.toFixed(3);
+        el.style.filter = `blur(${((1 - o) * 5).toFixed(1)}px)`;
+        el.style.translate = `0 ${((1 - down) * 24 - (1 - up) * 18).toFixed(1)}px`;
+      });
+    };
+
     let cur = scrollY;
 
     const update = (y) => {
       const p = clamp((y - heroTop) / heroSpan);
-      totop.classList.toggle("on", y > vh * 1.4 && (!mobile.matches || p > 0.86));
-      if (p !== prevHero) {
-        prevHero = p;
-        drawHero(p);
-      }
-      const fp = clamp((y - flowTop) / flowSpan);
-      const intro = smooth((y - flowTop + vh) / vh, 0.2, 0.95);
-      if (intro !== prevIntro) {
-        flowHead.style.opacity = intro;
-        prevIntro = intro;
-      }
-      if (fp === prevFlow) return;
-      prevFlow = fp;
-      drawCards(fp);
-    };
-
-    const drawHero = (p) => {
       const out = smooth(p, 0.03, 0.15);
 
       cubes?.(p, out);
       placeScene(p);
       copy.style.opacity = (1 - out).toFixed(3);
       copy.style.transform = `scale(${(1 + out * 0.42).toFixed(3)})`;
-      copy.style.filter = !simple && out > 0.02 ? `blur(${(out * 10).toFixed(1)}px)` : "none";
+      copy.style.filter = out > 0.02 ? `blur(${(out * 10).toFixed(1)}px)` : "none";
       copy.style.pointerEvents = out > 0.5 ? "none" : "";
 
       const so = smooth(p, 0.9, 0.96) * (1 - smooth(p, 0.985, 1));
@@ -363,9 +353,11 @@
       strip.style.opacity = so;
       strip.style.transform = `translate3d(0,${(1 - smooth(p, 0.9, 0.96)) * 44}px,0)`;
       strip.style.pointerEvents = so < 0.3 ? "none" : "";
-    };
 
-    const drawCards = (fp) => {
+      const fp = clamp((y - flowTop) / flowSpan);
+      const intro = smooth((y - flowTop + vh) / vh, 0.2, 0.95);
+      flowHead.style.opacity = intro;
+
       const enters = cards.map((_, n) => smooth(fp, 0.04 + n * 0.22, 0.04 + n * 0.22 + 0.21));
 
       cards.forEach((card, n) => {
@@ -375,11 +367,14 @@
         card.style.opacity = "1";
         card.style.transform = `translate3d(0,${((1 - enters[n]) * vh * 0.95 - behind * 30).toFixed(1)}px,0) scale(${(1 - behind * 0.045).toFixed(3)})`;
       });
+
+      fade(scrollY - y);
+      totop.classList.toggle("on", y > vh * 1.4 && (!mobile.matches || p > 0.86));
     };
 
     const step = () => {
       ticking = false;
-      cur = simple ? scrollY : cur + (scrollY - cur) * 0.18;
+      cur = reduced ? scrollY : cur + (scrollY - cur) * 0.085;
       if (Math.abs(scrollY - cur) < 0.4) cur = scrollY;
       update(cur);
       if (cur !== scrollY) request();

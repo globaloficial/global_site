@@ -252,12 +252,10 @@ function pageMessages(view) {
     for (const btn of modos.children) btn.setAttribute("aria-selected", String(btn.value === modo));
     $(".sw", icone).disabled = modo !== "embed";
     preview.classList.toggle("is-text", modo === "webhook");
-    const exemplo = exemploMensagem("discord");
-    const nome = preencherFormato(autorPadrao, exemplo, () => "").replace(/ +/g, " ");
     mount(preview, el("span", { class: "av" }, "L"),
-      el("div", { class: "prev__b" }, el("strong", {}, nome),
-        el("span", {}, exemplo.message),
-        $(".sw", recebidas).checked && el("small", { class: "muted" }, exemplo.plataform ? "Aurora · Ver perfil" : "Aurora")));
+      el("div", { class: "prev__b" }, el("strong", {}, "[Staff] [Discord] Lia (lia)"),
+        el("span", {}, "Alguém aí joga hoje à noite?"),
+        $(".sw", recebidas).checked && el("small", { class: "muted" }, "Aurora · Ver perfil")));
   }
   for (const value of ["webhook", "embed"]) {
     const label = nomeModo(value);

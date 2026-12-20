@@ -276,21 +276,15 @@ function renderChat(conversation) {
   $("#chat-closed").hidden = !closed;
 }
 
-let refreshing = false;
 async function refreshChat() {
-  const id = view.openId;
-  if (document.hidden || id === null || refreshing) return;
-  refreshing = true;
+  if (view.openId === null) return;
+
   try {
-    const conversation = await apiRequest(`/suporte/conversas/${id}`);
-    if (view.openId === id) renderChat(conversation);
+    renderChat(await apiRequest(`/suporte/conversas/${view.openId}`));
   } catch (error) {
-    if (view.openId === id && (error.status === 404 || error.status === 401)) closeChat();
-  } finally {
-    refreshing = false;
+    if (error.status === 404 || error.status === 401) closeChat();
   }
 }
-document.addEventListener("visibilitychange", refreshChat);
 
 function stopChat() {
   clearInterval(view.chatTimer);
