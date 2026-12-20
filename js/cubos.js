@@ -20,6 +20,7 @@
     uniform sampler2D title;
     uniform vec4 bounds;
     uniform float ink;
+    uniform float dark;
     const vec3 blue = vec3(0.012, 0.188, 0.937);
 
     float square(float x) { return x * x; }
@@ -58,13 +59,14 @@
       float g = bevel(back, 15.0);
       vec2 bend = 0.033 * thickness * (u.xy - v.xy) - point * 0.048 + u.xy * 0.081 * e;
       vec2 uv = (cube.xy + (point + bend) * cube.z - bounds.xy) / bounds.zw;
-      vec3 bg = mix(vec3(1.0), texture2D(title, uv).rgb, ink);
+      vec3 bg = mix(mix(vec3(1.0), vec3(0.059), dark), texture2D(title, uv).rgb, ink);
       float light = clamp(0.49 - u.y * 0.4 - u.x * 0.28 - v.y * 0.12, 0.0, 1.0);
       float density = 0.45 + 0.15 * thickness + 0.064 * point.y + 0.21 * (0.5 - light);
       vec3 color = bg * (1.0 - vec3(0.97, 0.81, 0.055) * density) + blue * 0.055;
       float sheen = 0.085 * light + 0.065 * exp(-square((point.y + 0.4 * point.x + 0.8) * 3.0))
                   + 0.09 * exp(-square((point.y - 0.45 * point.x - 1.0) * 5.0));
-      color = mix(color, vec3(1.0), sheen);
+      color = mix(color, blue * (0.34 + 0.55 * density) + bg * 0.14, dark);
+      color = mix(color, vec3(1.0), sheen * (1.0 - 0.45 * dark));
       float grazing = max(0.0, 1.0 + u.z);
       float rim = 0.82 * g + 0.66 * e + 0.65 * pow(grazing, 3.0);
       color = mix(color, blue, min(rim, 1.0));
@@ -97,6 +99,7 @@
     const cube = uniform("cube");
     const rotation = uniform("rotation");
     const ink = uniform("ink");
+    const dark = uniform("dark");
     const bounds = uniform("bounds");
     const corner = gl.getAttribLocation(program, "corner");
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -115,7 +118,8 @@
 
     return {
       resize(width, height) {
-        const scale = Math.min(Math.max(1.35, devicePixelRatio), 2, Math.sqrt(2100000 / (width * height)));
+        const lite = document.documentElement.classList.contains("lite");
+        const scale = Math.min(Math.max(lite ? 1 : 1.35, devicePixelRatio), lite ? 1.4 : 2, Math.sqrt((lite ? 1200000 : 2100000) / (width * height)));
         canvas.width = Math.round(width * scale);
         canvas.height = Math.round(height * scale);
         gl.viewport(0, 0, canvas.width, canvas.height);
@@ -128,9 +132,11 @@
         label.width = Math.ceil(w * scale);
         label.height = Math.ceil(h * scale);
         ctx.scale(scale, scale);
-        ctx.fillStyle = "#fff";
+        const escuro = document.documentElement.dataset.tema === "escuro";
+        gl.uniform1f(dark, escuro ? 1 : 0);
+        ctx.fillStyle = escuro ? "#0f0f0f" : "#fff";
         ctx.fillRect(0, 0, w + 1, h + 1);
-        ctx.fillStyle = css.color;
+        ctx.fillStyle = css.getPropertyValue("--ink").trim() || css.color;
         ctx.font = css.fontWeight + " " + css.fontSize + " " + css.fontFamily;
         ctx.letterSpacing = css.letterSpacing;
         ctx.textAlign = "center";
@@ -194,6 +200,7 @@
   window.initCubes = function (layer, title, smooth) {
     const canvas = document.createElement("canvas");
     const matrix = new Float32Array(9);
+    const intervalo = 1000 / (document.documentElement.classList.contains("lite") ? 30 : 60);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let renderer;
     try { renderer = glass(canvas, title); } catch {}
@@ -218,7 +225,7 @@
       if (progress >= 0.85 || document.hidden || !width || !height) return;
       if (!motion.matches) {
         request();
-        if (now - last < 1000 / 60 - 1) return;
+        if (now - last < intervalo - 1) return;
         time += Math.min(50, now - last) / 1000;
         last = now;
       }
@@ -276,6 +283,7 @@
     }, { once: true });
     document.fonts.ready.then(resize);
     document.addEventListener("i18n:change", resize);
+    document.addEventListener("tema:change", resize);
     document.addEventListener("visibilitychange", request);
     motion.addEventListener("change", request);
     addEventListener("resize", resize);
