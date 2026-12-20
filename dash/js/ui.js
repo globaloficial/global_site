@@ -29,10 +29,20 @@ function formatDate(timestamp) {
   return dateFormat.format(new Date(timestamp));
 }
 
+function avatarSource(item) {
+  if (item.plataforma !== "discord" || !item.icone) return item.icone || item.avatar;
+
+  const file = item.icone.split("?")[0].split("/").pop();
+  const hash = file.split(".")[0];
+  if (!item.id || !/^(a_)?[a-f0-9]+$/i.test(hash)) return item.icone;
+  const ext = hash.startsWith("a_") ? "gif" : "webp";
+  return `https://cdn.discordapp.com/icons/${item.id}/${hash}.${ext}?size=128`;
+}
+
 function avatar(item, className = "") {
   const label = (item.nome || "?").charAt(0).toUpperCase();
   const wrapper = el("span", { class: `av ${className}`.trim() }, label);
-  const source = item.icone || item.avatar;
+  const source = avatarSource(item);
 
   if (source) {
     const image = el("img", { src: source, alt: "", referrerpolicy: "no-referrer" });
