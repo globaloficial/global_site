@@ -72,6 +72,11 @@ async function pagePerfil(view, token) {
   } catch (e) { if (isCurrent(token)) toast(e.message, "error"); }
 }
 
+function exemploMensagem(origem) {
+  const plataform = origem === state.server.servidor.plataforma ? "" : PLATFORM_LABEL[origem];
+  return { badge: "Staff", plataform, nickname: "Lia", username: "lia", servername: "Aurora", message: "Alguém aí joga hoje à noite?" };
+}
+
 function editorLayout(layout, salvar) {
   const modelo = modeloSalvo(layout);
   const autor = el("input", { class: "input", spellcheck: "false", value: modelo.autor });
@@ -81,8 +86,11 @@ function editorLayout(layout, salvar) {
   const confirmar = acao("Salvar formato", () => {
     if (!erroFormato(autor.value, corpo.value)) salvar({ autor: autor.value.trim(), corpo: corpo.value.trim() });
   }, "fill");
-  const exemplo = { badge: "Staff", plataform: "Fluxer", nickname: "Lia", username: "lia", servername: "Aurora", message: "Alguém aí joga hoje à noite?" };
+  const origem = el("select", { class: "sel", onchange: atualizar },
+    Object.entries(PLATFORM_LABEL).map(([value, nome]) => el("option", { value }, nome)));
+  origem.value = state.server.servidor.plataforma;
   function atualizar() {
+    const exemplo = exemploMensagem(origem.value);
     const erro = erroFormato(autor.value, corpo.value);
     confirmar.disabled = Boolean(erro);
     aviso.textContent = erro || "Formato válido.";
@@ -92,6 +100,7 @@ function editorLayout(layout, salvar) {
     const nome = preencherFormato(autor.value, exemplo, () => "").replace(/ +/g, " ");
     let link;
     const texto = preencherFormato(corpo.value, exemplo, rotulo => {
+      if (origem.value === "discord" && !exemplo.plataform) return "";
       link = el("span", { class: "link-exemplo" }, rotulo);
       return "\0";
     });
@@ -113,7 +122,7 @@ function editorLayout(layout, salvar) {
   return el("details", { class: "editor" }, el("summary", {}, "Personalizar mensagem"),
     el("p", { class: "muted" }, "Use $badge e $nickname no autor e $message na mensagem. $username é opcional. Clique numa função para inserir no cursor."),
     campo("Autor", autor, nomes), campo("Mensagem", corpo, ["$message", "$servername", "$profile{Ver perfil}", ...nomes]),
-    aviso, preview, el("p", { class: "muted" }, "Ficou com dúvidas? ",
+    aviso, el("label", { class: "field" }, "Origem da prévia", origem), preview, el("p", { class: "muted" }, "Ficou com dúvidas? ",
       el("a", { href: "/docs/wiki/linguagem", target: "_blank", rel: "noopener" }, "Consulte a wiki da linguagem.")),
     el("div", { class: "acoes" }, confirmar, acao("Restaurar padrão", () => salvar(null))));
 }

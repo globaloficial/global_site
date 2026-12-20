@@ -12,66 +12,27 @@
 
   $$("img[data-plat]").forEach((img) => { img.src = window.PLAT_ICONS[img.dataset.plat]; });
 
-  const fx = new Set();
-  let cur = scrollY;
-  let ticking = false;
-  let vh = innerHeight;
-
-  const fade = (shift) => {
-    fx.forEach((el) => {
-      if (!el.isConnected) { fx.delete(el); return; }
-
-      const r = el.getBoundingClientRect();
-      const up = smooth(r.bottom + shift, 0, vh * 0.4);
-      const down = 1 - smooth(r.top + shift, vh * 0.6, vh * 1.0);
-      const o = up * down;
-
-      if (o > 0.995) {
-        if (el.dataset.fx) {
-          el.style.opacity = "";
-          el.style.filter = "";
-          el.style.translate = "";
-          delete el.dataset.fx;
-        }
-
-        return;
-      }
-
-      el.dataset.fx = "1";
-      el.style.opacity = o.toFixed(3);
-      el.style.filter = `blur(${((1 - o) * 5).toFixed(1)}px)`;
-      el.style.translate = `0 ${((1 - down) * 24 - (1 - up) * 18).toFixed(1)}px`;
-    });
-  };
-
   const totop = $("#totop");
-
-  const update = (y) => {
-    fade(scrollY - y);
-    if (totop) totop.classList.toggle("on", y > vh * 0.9);
-  };
-
-  const step = () => {
-    ticking = false;
-    cur = reduced ? scrollY : cur + (scrollY - cur) * 0.085;
-    if (Math.abs(scrollY - cur) < 0.4) cur = scrollY;
-    update(cur);
-    if (cur !== scrollY) request();
-  };
-
-  function request() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(step);
+  if (totop) {
+    const update = () => totop.classList.toggle("on", scrollY > innerHeight * 0.9);
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+    update();
   }
 
-  addEventListener("scroll", request, { passive: true });
-  addEventListener("resize", () => { vh = innerHeight; request(); });
+  const observer = !reduced && !document.documentElement.classList.contains("lite") && window.IntersectionObserver
+    ? new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          entry.target.classList.add("fx-enter");
+        }
+      })
+    : null;
 
   window.Fx = {
     add(list) {
-      [...list].forEach((el) => fx.add(el));
-      update(cur);
+      if (observer) for (const el of list) observer.observe(el);
     }
   };
 
