@@ -45,11 +45,11 @@ html:has(.panel-menu[open]){overflow:hidden}
 .dsrv__menu button[aria-current]::after{content:"";width:7px;height:7px;flex:none;background:var(--accent);border-radius:50%;margin-left:auto}
 .dsrv__menu .av{width:32px;height:32px;font-size:13px}
 .server-groups{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}
-.server-group h3{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:18px;font-weight:600;letter-spacing:-.02em}
-.server-group h3 small{padding:2px 9px;border-radius:99px;background:var(--bg2);color:var(--mute);font-size:12px}
+.server-group .dnav__titulo{margin:0 0 12px}
 .dsrv__menu .server-groups{gap:6px}
-.dsrv__menu .server-group h3,.dsrv__menu p{margin:0;padding:10px 14px;font-size:14px}
-.dsrv__menu .server-group h3{border-top:1px solid var(--line)}
+.dsrv__menu .dnav__titulo,.dsrv__menu p{margin:0;padding:10px 14px}
+.mensagem .corpo a,.lives a{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.mensagem .corpo a:hover,.lives a:hover{color:var(--accent)}
 .dsrv__menu .servers{grid-template-columns:minmax(0,1fr);gap:2px}
 @media(max-width:620px){
   .dashbar{gap:10px;margin-bottom:22px}

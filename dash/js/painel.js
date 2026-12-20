@@ -229,6 +229,27 @@ async function metricas(numeros, grafico, total, token) {
   } catch (e) { if (isCurrent(token)) mount(numeros, el("p", { class: "muted" }, e.message)); }
 }
 
+function conteudoChat(m) {
+  const partes = [];
+  const texto = m.texto || "";
+  let inicio = 0;
+  for (const match of texto.matchAll(/\b(?:https?:\/\/|www\.)[^\s<>"']+/gi)) {
+    const trecho = match[0].replace(/[.,;:!?)\]]+$/, "");
+    let url;
+    try {
+      url = new URL(/^www\./i.test(trecho) ? "https://" + trecho : trecho);
+    } catch { continue; }
+    const rotulo = /\.(mp4|mov|webm|m4v|avi|mkv|ogv|3gp)$/i.test(url.pathname) ? "[video]"
+      : /\.(png|jpe?g|gif|webp|avif|bmp|heic|svg)$/i.test(url.pathname) ? "[imagem]" : trecho;
+    partes.push(texto.slice(inicio, match.index),
+      el("a", { href: url.href, target: "_blank", rel: "noopener noreferrer" }, rotulo));
+    inicio = match.index + trecho.length;
+  }
+  partes.push(texto.slice(inicio));
+  if (m.midias?.length) partes.push(texto ? " " : "", m.midias.join(" "));
+  return texto || m.midias?.length ? partes : "Mensagem com mídia";
+}
+
 async function acompanhar(lista, token) {
   if (!isCurrent(token) || !Session.user?.equipe) return;
   try {
@@ -237,7 +258,7 @@ async function acompanhar(lista, token) {
       if (!isCurrent(token)) return;
       mount(lista, mensagens.length ? mensagens.slice(0, 3).map(m => el("li", { class: "live" },
         avatar(m.usuario), el("div", { "data-no-i18n": true }, el("strong", {}, m.usuario.nome,
-          el("em", {}, PLATFORM_LABEL[m.plataforma])), el("span", {}, m.texto || "Mensagem com mídia")),
+          el("em", {}, PLATFORM_LABEL[m.plataforma])), el("span", { "data-no-i18n": true }, conteudoChat(m))),
         el("small", {}, new Date(m.em).toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" }))))
         : el("li", { class: "muted" }, "Aguardando mensagens"));
     }
@@ -254,13 +275,34 @@ function pageChat(view, token) {
   const busca = el("input", { class: "input", type: "search", placeholder: "Buscar por nome, servidor ou ID", "aria-label": "Buscar mensagens" });
   const path = "/dash/equipe/chat";
   const linhas = new Map();
+  const paginas = [null];
+  let proxima = null;
+  let timer;
+  let requisicao = 0;
   let pausado = false;
   const pausa = acao("Pausar", () => {
     pausado = !pausado;
     pausa.textContent = pausado ? "Retomar" : "Pausar";
   });
-  mount(view, pageHead("Chat ao vivo", "Até 100 mensagens públicas dos últimos dez minutos. Pontes privadas ficam de fora."),
-    el("div", { class: "acoes" }, estado, pausa), busca, lista);
+  const anterior = acao("Mais recentes", () => mudarPagina(-1));
+  const antigas = acao("Mais antigas", () => mudarPagina(1));
+  const aoVivo = acao("Voltar ao vivo", () => mudarPagina(0));
+  anterior.hidden = antigas.hidden = aoVivo.hidden = true;
+  mount(view, pageHead("Chat ao vivo", "Mensagens públicas dos últimos 7 dias. Pontes privadas ficam de fora."),
+    el("div", { class: "acoes" }, estado, pausa, anterior, antigas, aoVivo), busca, lista);
+  function mudarPagina(direcao) {
+    if (direcao > 0) paginas.push(proxima);
+    else if (direcao < 0) paginas.pop();
+    else paginas.length = 1;
+    pausado = false;
+    pausa.textContent = "Pausar";
+    anterior.hidden = aoVivo.hidden = paginas.length === 1;
+    antigas.hidden = true;
+    estado.textContent = "Carregando…";
+    linhas.clear();
+    mount(lista);
+    carregar();
+  }
   async function moderar(m, tipo) {
     let texto;
     if (tipo === "editar") {
@@ -279,11 +321,11 @@ function pageChat(view, token) {
     const s = m.servidor;
     return el("article", { class: "pcard mensagem" },
       el("div", { class: "pessoa" }, avatar(u), el("strong", {}, u.nome), badge(PLATFORM_LABEL[m.plataforma], "brand"), el("small", {}, formatDate(m.em))),
-      el("p", { class: "corpo" }, m.texto || "Mensagem com mídia"),
+      el("p", { class: "corpo", "data-no-i18n": true }, conteudoChat(m)),
       el("details", {}, el("summary", {}, "Usuário e servidor"),
         el("p", {}, "@" + u.username + " · " + u.id),
         el("p", {}, "Conta criada em " + (u.criado ? formatDate(u.criado) : "data indisponível")),
-        el("div", { class: "pessoa" }, avatar(s), s.nome + " · " + s.id), el("small", {}, "Mensagem " + m.id)),
+        el("div", { class: "pessoa" }, avatar({ ...s, plataforma: m.plataforma }), s.nome + " · " + s.id), el("small", {}, "Mensagem " + m.id)),
       el("div", { class: "acoes" }, acao("Editar cópias", () => moderar(m, "editar")),
         acao("Excluir", () => moderar(m, "apagar"), "danger"), acao("Banir do Global", () => moderar(m, "banir"), "danger")));
   }
@@ -293,29 +335,41 @@ function pageChat(view, token) {
   busca.oninput = filtrar;
   async function carregar() {
     if (!isCurrent(token) || !Session.user) return;
+    clearTimeout(timer);
+    const atual = ++requisicao;
     try {
       if (document.hidden) return;
-      const { mensagens } = await apiRequest(path);
-      if (!isCurrent(token)) return;
+      const antes = paginas.at(-1);
+      const dados = await apiRequest(antes ? path + "?antes=" + encodeURIComponent(antes) : path);
+      if (!isCurrent(token) || atual !== requisicao) return;
+      const { mensagens } = dados;
       const ids = new Set(mensagens.map(m => m.id));
       for (const [id, item] of linhas) if (!ids.has(id)) { item.no.remove(); linhas.delete(id); }
       if (pausado) return;
+      proxima = dados.proxima;
+      antigas.hidden = !proxima;
+      let seguinte = null;
       for (const m of mensagens.reverse()) {
-        const anterior = linhas.get(m.id);
-        if (anterior?.texto === m.texto) continue;
+        const item = linhas.get(m.id);
+        const conteudo = JSON.stringify([m.texto, m.midias]);
+        if (item?.conteudo === conteudo) {
+          seguinte = item.no;
+          continue;
+        }
         const no = linha(m);
-        if (anterior) anterior.no.replaceWith(no);
-        else lista.prepend(no);
-        linhas.set(m.id, { no, texto: m.texto, chave: [m.id, m.usuario.nome, m.usuario.username, m.usuario.id, m.servidor.nome, m.servidor.id].join(" ").toLowerCase() });
+        if (item) item.no.replaceWith(no);
+        else lista.insertBefore(no, seguinte);
+        seguinte = no;
+        linhas.set(m.id, { no, conteudo, chave: [m.id, m.usuario.nome, m.usuario.username, m.usuario.id, m.servidor.nome, m.servidor.id].join(" ").toLowerCase() });
       }
       filtrar();
       estado.textContent = mensagens.length ? "Atualizado às " + new Date().toLocaleTimeString(document.documentElement.lang) : "Aguardando mensagens";
     } catch (e) {
-      if (!isCurrent(token)) return;
+      if (!isCurrent(token) || atual !== requisicao) return;
       if (e.status === 401 || e.status === 403) { mount(lista); linhas.clear(); ++state.token; }
       estado.textContent = e.message;
     } finally {
-      if (isCurrent(token)) setTimeout(carregar, 4000);
+      if (isCurrent(token) && atual === requisicao) timer = setTimeout(carregar, 4000);
     }
   }
   carregar();

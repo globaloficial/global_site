@@ -54,7 +54,7 @@ const FAQ_GROUPS = [
       },
       {
         question: "O Global guarda as minhas mensagens?",
-        answer: "O painel de moderação mostra em memória até 100 mensagens públicas recentes por até dez minutos. Pontes privadas não entram no painel. Ele mantém por 7 dias o vínculo entre a mensagem original e as cópias, para sincronizar edições e exclusões. Os detalhes estão na <a href=\"https://globalbot.site/privacidade\">Política de Privacidade</a>."
+        answer: "A equipe pode consultar as mensagens públicas dos últimos 7 dias para moderação. O histórico inclui texto, links e tipos de anexo. Arquivos e mensagens de pontes privadas ficam de fora. Os detalhes estão na <a href=\"https://globalbot.site/privacidade\">Política de Privacidade</a>."
       },
       {
         question: "Como peço a exclusão dos meus dados?",
