@@ -3,7 +3,6 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = (v, a, b) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-  const lite = document.documentElement.classList.contains("lite");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tr = (text) => (window.T ? window.T(text) : text);
   const lang = () => document.documentElement.lang || "pt-BR";
@@ -19,15 +18,10 @@
   let vh = innerHeight;
 
   const fade = (shift) => {
-    if (reduced) return;
-    const visiveis = [];
-    fx.forEach(el => {
+    fx.forEach((el) => {
       if (!el.isConnected) { fx.delete(el); return; }
+
       const r = el.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > 2 * vh) return;
-      visiveis.push([el, r]);
-    });
-    visiveis.forEach(([el, r]) => {
       const up = smooth(r.bottom + shift, 0, vh * 0.4);
       const down = 1 - smooth(r.top + shift, vh * 0.6, vh * 1.0);
       const o = up * down;
@@ -45,7 +39,7 @@
 
       el.dataset.fx = "1";
       el.style.opacity = o.toFixed(3);
-      if (!lite) el.style.filter = `blur(${((1 - o) * 5).toFixed(1)}px)`;
+      el.style.filter = `blur(${((1 - o) * 5).toFixed(1)}px)`;
       el.style.translate = `0 ${((1 - down) * 24 - (1 - up) * 18).toFixed(1)}px`;
     });
   };
@@ -59,7 +53,7 @@
 
   const step = () => {
     ticking = false;
-    cur = reduced ? scrollY : cur + (scrollY - cur) * (lite ? 0.22 : 0.085);
+    cur = reduced ? scrollY : cur + (scrollY - cur) * 0.085;
     if (Math.abs(scrollY - cur) < 0.4) cur = scrollY;
     update(cur);
     if (cur !== scrollY) request();
