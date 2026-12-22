@@ -19,18 +19,19 @@
 .login-stoat small {display:block; font-size:13px; color:var(--mute); margin:10px 0}
 .login-stoat [role=alert] {color:#d04642}
 .login-stoat .btn {width:100%; margin-top:18px}
-.publico {width:min(590px,90vw); margin:clamp(42px,10vh,110px) auto}
-.publico .identidade {display:flex; align-items:center; justify-content:space-between; margin:0 0 24px}
+
+.publico {width:min(456px,90vw); margin:0 auto; min-height:100svh; display:flex; flex-direction:column; justify-content:center; padding:32px 0}
+.publico .identidade {display:flex; align-items:center; justify-content:space-between; margin:0 6px 22px}
 .publico .identidade a,.publico .identidade span {display:inline-flex; align-items:center; gap:9px; font-weight:600}
-.publico article {padding:clamp(24px,6vw,52px); background:var(--card); border-radius:26px; border:1px solid var(--line); text-align:center}
-.publico .foto {width:104px; height:104px; border-radius:50%; object-fit:cover; margin:0 auto 20px; background:var(--bg2)}
-.publico h1 {font-size:clamp(32px,6vw,48px); line-height:1.08; letter-spacing:-.06em; overflow-wrap:anywhere}
-.publico p {color:var(--mute); margin:8px auto; overflow-wrap:anywhere}
-.publico ul {display:flex; flex-wrap:wrap; justify-content:center; gap:8px; list-style:none; margin:24px auto}
-.publico li {border-radius:30px; padding:7px 14px; background:var(--bg2); font-size:14px; font-weight:600; overflow-wrap:anywhere}
-.publico li.azul {background:var(--accent); color:white}
-.publico dl {display:grid; grid-template-columns:1fr 1fr; border-block:1px solid var(--line); margin:30px 0; padding:24px 0}
-.publico dt {color:var(--mute); font-size:14px}
-.publico dd {font-size:clamp(18px,4vw,25px); font-weight:600; letter-spacing:-.04em; margin:5px 0 0}
-.publico dl div+div {border-left:1px solid var(--line)}
+.publico article {padding:clamp(22px,6vw,40px); background:var(--card); border-radius:26px; border:1px solid var(--line); text-align:center}
+.publico .foto {width:100px; height:100px; border-radius:50%; object-fit:cover; margin:0 auto 20px; background:var(--bg2)}
+.publico h1 {font-size:clamp(32px,7vw,40px); line-height:1.1; letter-spacing:-.05em; overflow-wrap:anywhere}
+.publico p {color:var(--mute); overflow-wrap:anywhere}
+.publico #usuario {margin-top:6px; user-select:all; -webkit-user-select:all; font-variant-numeric:tabular-nums}
+.acoes-perfil {display:grid; gap:10px; margin:28px auto 20px}
+.acoes-perfil .btn {padding:0 12px}
+.acoes-perfil .btn:hover svg {transform:none}
+.publico #instrucao {font-size:14px; line-height:1.55; text-wrap:pretty}
+.publico #instrucao strong {color:var(--ink); font-weight:600}
+.publico #amigos:not([hidden]) {display:inline-block; font-size:14px; text-decoration:underline; margin-top:10px}
 .publico [hidden] {display:none}

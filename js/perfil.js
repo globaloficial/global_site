@@ -1,3 +1,36 @@
+function prepararAcoes(tag) {
+  const copiar = document.querySelector("#copiar");
+  const adicionar = document.querySelector("#adicionar");
+  const amigos = document.querySelector("#amigos");
+  const instrucao = document.querySelector("#instrucao");
+  const rotulo = copiar.querySelector("span");
+  let temporizador;
+
+  async function copiarTag() {
+    clearTimeout(temporizador);
+    try {
+      await navigator.clipboard.writeText(tag);
+    } catch {
+      const selecao = window.getSelection();
+      selecao.selectAllChildren(document.querySelector("#usuario"));
+      rotulo.textContent = "Copiar usuário";
+      instrucao.textContent = "Copie a tag acima e cole em Adicionar amigo no Stoat.";
+      amigos.hidden = false;
+      return false;
+    }
+    amigos.hidden = true;
+    rotulo.textContent = "Usuário copiado";
+    instrucao.textContent = "Tag copiada. No Stoat, cole em Adicionar amigo e envie o pedido.";
+    temporizador = setTimeout(() => { rotulo.textContent = "Copiar usuário"; }, 2500);
+    return true;
+  }
+
+  copiar.onclick = copiarTag;
+  adicionar.onclick = async () => {
+    if (await copiarTag()) location.assign(amigos.href);
+  };
+}
+
 async function abrirPerfil() {
   const status = document.querySelector("[role=status]");
   const id = location.pathname.split("/").filter(Boolean).pop();
@@ -6,32 +39,14 @@ async function abrirPerfil() {
     const resposta = await fetch("/api/perfil/stoat/" + id);
     if (!resposta.ok) throw new Error();
     const perfil = await resposta.json();
+    if (!/^.{1,32}#\d{4}$/.test(perfil.tag)) throw new Error();
     const foto = document.querySelector(".foto");
     foto.onerror = () => { foto.hidden = true; };
     foto.src = perfil.avatar;
     document.title = perfil.nome + " · Global";
     document.querySelector("h1").textContent = perfil.nome;
-    document.querySelector("#usuario").textContent = "@" + perfil.username;
-    for (const badge of perfil.badges) {
-      const item = document.createElement("li");
-      item.textContent = badge.nome;
-      if (badge.azul) item.className = "azul";
-      if (badge.destaque) item.prepend("★ ");
-      document.querySelector("ul").append(item);
-    }
-    document.querySelector("#mensagens").textContent = perfil.mensagens.toLocaleString("pt-BR");
-    document.querySelector("#desde").textContent = new Intl.DateTimeFormat("pt-BR", { month: "short", year: "numeric" }).format(perfil.desde);
-    const botao = document.querySelector("button");
-    botao.onclick = async () => {
-      const link = location.origin + location.pathname;
-      try {
-        await navigator.clipboard.writeText(link);
-        botao.textContent = "Link copiado";
-        setTimeout(() => { botao.textContent = "Copiar link do perfil"; }, 2000);
-      } catch {
-        window.prompt("Copie o link do perfil", link);
-      }
-    };
+    document.querySelector("#usuario").textContent = perfil.tag;
+    prepararAcoes(perfil.tag);
     status.hidden = true;
     document.querySelector("#perfil").hidden = false;
   } catch {

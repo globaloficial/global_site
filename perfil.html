@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Perfil do Stoat · Global</title>
 <script src="/js/inicio.js" data-static></script>
@@ -16,20 +17,26 @@
 <main class="publico">
   <div class="identidade">
     <a href="/"><img src="/assets/icons/earth.png" width="28" height="28" alt="">Global</a>
-    <span><img src="/assets/icons/stoat.png" width="22" height="22" alt="Stoat">Stoat</span>
+    <span><img src="/assets/icons/stoat.png" width="22" height="22" alt="">Stoat</span>
   </div>
   <article>
     <p role="status">Buscando perfil…</p>
     <div id="perfil" hidden>
       <img class="foto" alt="">
-      <h1></h1>
-      <p id="usuario"></p>
-      <ul aria-label="Badges do Global"></ul>
-      <dl>
-        <div><dt>Mensagens</dt><dd id="mensagens"></dd></div>
-        <div><dt>No Stoat desde</dt><dd id="desde"></dd></div>
-      </dl>
-      <button class="btn" type="button">Copiar link do perfil</button>
+      <h1 dir="auto"></h1>
+      <p id="usuario" dir="auto"></p>
+      <div class="acoes-perfil">
+        <button class="btn" type="button" id="adicionar">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M14 14.252V22H4C4 17.5817 7.58172 14 12 14C12.6906 14 13.3608 14.0875 14 14.252ZM12 13C8.685 13 6 10.315 6 7C6 3.685 8.685 1 12 1C15.315 1 18 3.685 18 7C18 10.315 15.315 13 12 13ZM18 17V14H20V17H23V19H20V22H18V19H15V17H18Z"/></svg>
+          Adicionar no Stoat
+        </button>
+        <button class="btn btn--ghost" type="button" id="copiar">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z"/></svg>
+          <span>Copiar usuário</span>
+        </button>
+      </div>
+      <p id="instrucao" aria-live="polite">“Adicionar no Stoat” copia a tag e abre a lista de amigos. Cole a tag em <strong>Adicionar amigo</strong> e envie o pedido.</p>
+      <a id="amigos" href="https://stoat.chat/friends" rel="noreferrer" hidden>Abrir amigos no Stoat</a>
     </div>
   </article>
 </main>
