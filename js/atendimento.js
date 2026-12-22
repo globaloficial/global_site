@@ -134,6 +134,10 @@ function renderSession() {
       link.href = Session.loginUrl(provider);
       bar.append(link);
     });
+    const stoat = element("button", "btn btn--line btn--small", "Entrar com Stoat");
+    stoat.type = "button";
+    stoat.dataset.stoat = "";
+    bar.append(stoat);
   } else {
     const who = element("span", "session__user");
     const name = element("strong", "", user.nome);
@@ -418,6 +422,7 @@ function initAsk() {
     if (event.target === dialog) dialog.close();
   });
 
+  $("[data-stoat]", dialog).addEventListener("click", () => saveDraft(subject.value, text.value));
   $$("[data-login]", dialog).forEach((link) => {
     link.href = Session.loginUrl(link.dataset.login);
     link.addEventListener("click", () => saveDraft(subject.value, text.value));

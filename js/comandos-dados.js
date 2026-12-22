@@ -39,7 +39,7 @@ const COMMAND_GROUPS = [
         name: "atualizar",
         aliases: ["refresh", "tentar"],
         permission: PERMISSION,
-        description: "Tenta criar o webhook de novo no Fluxer e no Discord. No Stoat, explica o envio direto.",
+        description: "Verifica ou recria o webhook do canal no Fluxer, Discord e Stoat.",
         variables: [],
         examples: [{ args: "", note: "Use depois de dar a permissão Gerenciar Webhooks ao Global. Se ainda faltar, ele avisa. Em servidores no modo embed não é preciso. Espere 5 segundos entre uma tentativa e outra." }]
       },
@@ -149,6 +149,18 @@ const COMMAND_GROUPS = [
         examples: [{ args: "spam", note: "Responda à mensagem denunciada com o comando." }]
       },
       {
+        name: "call",
+        description: "Conecta o canal de voz em que você está a outros servidores.",
+        variables: [{ name: "ação", values: "iniciar | entrar | ajuda", text: "Crie uma sala ou entre com o código do painel." }],
+        examples: [{ args: "iniciar", note: "Entre no canal de voz primeiro." }, { args: "entrar ABCD-1234", note: "Use o código da outra sala." }]
+      },
+      {
+        name: "painel",
+        description: "Mostra a chamada atual. O dono pode pausar, ajustar volumes e gerenciar servidores.",
+        variables: [],
+        examples: [{ args: "", note: "Use enquanto estiver no canal de voz conectado." }]
+      },
+      {
         name: "botinfo",
         aliases: ["global"],
         description: "Mostra as informações principais do Global: prefixo, contribuidores, estatísticas e dados técnicos.",
@@ -186,6 +198,6 @@ const PLATFORMS = {
   stoat: {
     label: "Stoat",
     prefix: "g.",
-    note: "No Stoat, os comandos começam com o prefixo g. e as variáveis vêm logo depois do nome. Os painéis do config e do automod funcionam por reação. O Stoat usa envio direto, sem webhook."
+    note: "No Stoat, os comandos começam com o prefixo g. e as variáveis vêm logo depois do nome. Os painéis do config e do automod funcionam por reação. Use g.vincular na conversa privada com o Global para entrar no site."
   }
 };

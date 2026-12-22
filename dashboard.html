@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="/dash/css/painel.css">
 <link rel="stylesheet" href="/css/menu.css">
 <script defer src="/js/menu.js"></script>
+<link rel="stylesheet" href="/css/stoat.css">
+<script defer src="/js/stoat.js"></script>
 </head>
 <body>
 <div id="veil" aria-hidden="true"><img data-plat="earth" alt="" width="88" height="88"><p><span data-no-i18n>Global</span>, <span>um projeto brasileiro</span>, <span>por</span> <span data-no-i18n>xMqR</span>.</p></div>
@@ -48,7 +50,7 @@
 </header>
 <main class="sub app">
 <section id="login" hidden>
-<div class="phead"><h1>Painel do Global</h1><p>Entre com a sua conta para configurar o chat global, os filtros e as conexões dos servidores que você gerencia.</p><div class="hero__cta"><a class="btn" href="/api/auth/fluxer?retorno=dash"><img data-plat="fluxer" alt="" width="22" height="22" style="filter:brightness(0) invert(1)">Entrar com Fluxer</a><a class="btn btn--ghost" href="/api/auth/discord?retorno=dash"><img data-plat="discord" alt="" width="22" height="22">Entrar com Discord</a></div><p id="login-error"></p></div></section>
+<div class="phead"><h1>Painel do Global</h1><p>Entre com a sua conta para configurar o chat global, os filtros e as conexões dos servidores que você gerencia.</p><div class="hero__cta"><a class="btn" href="/api/auth/fluxer?retorno=dash"><img data-plat="fluxer" alt="" width="22" height="22" style="filter:brightness(0) invert(1)">Entrar com Fluxer</a><a class="btn btn--ghost" href="/api/auth/discord?retorno=dash"><img data-plat="discord" alt="" width="22" height="22">Entrar com Discord</a><button type="button" class="btn btn--ghost" data-stoat><img data-plat="stoat" alt="" width="22" height="22">Entrar com Stoat</button></div><p id="login-error"></p></div></section>
 <div class="wrap" id="shell" hidden>
 <div class="dashbar">
   <button type="button" id="panel-open" class="panel-btn" aria-label="Menu do painel" aria-haspopup="dialog" aria-controls="panel-menu" aria-expanded="false">
