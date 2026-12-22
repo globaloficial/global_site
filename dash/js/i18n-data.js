@@ -2707,9 +2707,21 @@ window.I18N_DATA = {
 "Announcements",
 "Anuncios"
 ],
-"Envie uma mensagem aos canais ativos pelo webhook do Global.": [
-"Send a message to active channels using the Global webhook.",
-"Envía un mensaje a los canales activos a través del webhook de Global."
+"O Global usa o webhook de cada canal quando disponível. Caso contrário, o bot envia o anúncio em um embed.": [
+"Global uses each channel’s webhook when available. Otherwise, the bot sends the announcement as an embed.",
+"Global usa el webhook de cada canal cuando está disponible. De lo contrario, el bot envía el anuncio como mensaje incrustado."
+],
+"Plataforma da prévia": [
+"Preview platform",
+"Plataforma de la vista previa"
+],
+"Com webhook": [
+"With webhook",
+"Con webhook"
+],
+"Sem webhook": [
+"Without webhook",
+"Sin webhook"
 ],
 "Novo anúncio": [
 "New announcement",

@@ -138,9 +138,25 @@ summary { cursor:pointer; font-weight:650; color:var(--soft) }
 .anuncio-cor{width:50px;height:50px;border:1px solid var(--line);background:var(--card);padding:6px;border-radius:15px;cursor:pointer}
 .anuncio-cor::-webkit-color-swatch-wrapper{padding:0}
 .anuncio-cor::-webkit-color-swatch{border:none;border-radius:10px}
-.anuncio-previa{grid-template-columns:44px minmax(0,1fr);font-size:15px}
-.anuncio-previa img{border-radius:50%;border:1px solid var(--line)}
-.anuncio-texto{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px;line-height:1.5;display:grid;gap:7px}
-.anuncio-embed{border-left:4px solid var(--accent);background:var(--bg2);border-radius:5px 14px 14px 5px;padding:14px;margin-top:10px}
-.anuncio-embed small{color:var(--mute)}
+.anuncio-grid .seg button{padding:0 4px;min-width:0}
+.anuncio-grid .seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.anuncio-caso+.anuncio-caso{margin-top:18px}
+.anuncio-caso h4{font-size:14px;font-weight:600;margin-bottom:8px}
+.anuncio-previa{--chat:#1c1d23;--embed:#24252c;--selo:#5865f2;grid-template-columns:38px minmax(0,1fr);gap:12px;background:var(--chat);color:#eeeef1;border-radius:15px;padding:16px;font-size:15px}
+.anuncio-previa[data-plataforma=fluxer]{--chat:#09090b;--embed:#141416;--selo:#4353d5}
+.anuncio-previa[data-plataforma=stoat]{--chat:#19191c;--embed:#242427;--selo:#515159}
+.anuncio-previa img{border-radius:50%;background:white;flex:none}
+.anuncio-nome,.anuncio-autor{display:flex;align-items:center;gap:6px;color:white}
+.anuncio-nome{flex-wrap:wrap}
+.anuncio-selo{background:var(--selo);color:white;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700}
+.anuncio-texto{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px;line-height:1.45}
+.anuncio-texto code{background:#ffffff16;border-radius:4px;padding:1px 4px;font-size:.93em}
+.anuncio-link{color:#76beff}
+.anuncio-embed{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;border-left:4px solid var(--accent);background:var(--embed);border-radius:5px 12px 12px 5px;padding:14px;margin-top:8px}
+.anuncio-embed small{color:#c3c4cc}
+@media(max-width:480px){
+  .anuncio-previa{grid-template-columns:28px minmax(0,1fr);gap:8px;padding:12px;font-size:14px}
+  .anuncio-previa>img{width:28px;height:28px}
+  .anuncio-embed{padding:10px}
+}
 @media(min-width:981px) and (max-width:1200px){.anuncio-grid .two{grid-template-columns:1fr}}
