@@ -655,9 +655,9 @@ window.I18N_DATA = {
 "Opens the bridge dashboard.",
 "Abre el panel de puentes."
 ],
-"Abre o painel do automod.": [
-"Opens the automod dashboard.",
-"Abre el panel del automod."
+"Ative ou desative os filtros de links e palavrões no painel.": [
+"Turn link and profanity filters on or off in the panel.",
+"Activa o desactiva los filtros de enlaces y malas palabras en el panel."
 ],
 "Abrir issue": [
 "Open issue",
@@ -870,10 +870,6 @@ window.I18N_DATA = {
 "Como ajusto os filtros do meu servidor?": [
 "How do I adjust my server's filters?",
 "¿Cómo ajusto los filtros de mi servidor?"
-],
-"Como as mensagens chegam ao canal. O webhook deixa a conversa mais natural e exige a permissão Gerenciar Webhooks.": [
-"How messages arrive in the channel. Webhook makes the conversation feel more natural and requires the Manage Webhooks permission.",
-"Cómo llegan los mensajes al canal. El webhook hace la conversación más natural y requiere el permiso Gestionar Webhooks."
 ],
 "Como as mensagens de outros servidores aparecem aqui.": [
 "How messages from other servers appear here.",
@@ -1223,17 +1219,13 @@ window.I18N_DATA = {
 "Picks the badge featured on your profile and in the color of your messages.",
 "Elige la insignia destacada en tu perfil y en el color de tus mensajes."
 ],
-"Escolhe se o servidor filtra palavrões e links. Sem variáveis, abre o painel de configuração.": [
-"Chooses whether the server filters profanity and links. Without variables, opens the settings panel.",
-"Elige si el servidor filtra palabrotas y enlaces. Sin variables, abre el panel de configuración."
+"Abre o painel de filtros do servidor.": [
+"Opens the server filter panel.",
+"Abre el panel de filtros del servidor."
 ],
 "Esconde o nome do servidor de origem nas mensagens.": [
 "Hides the origin server's name in messages.",
 "Oculta el nombre del servidor de origen en los mensajes."
-],
-"Esconde o nome do servidor.": [
-"Hides the server name.",
-"Oculta el nombre del servidor."
 ],
 "Escreva para": [
 "Write to",
@@ -1274,10 +1266,6 @@ window.I18N_DATA = {
 "Este servidor está bloqueado do Global. As mensagens não são enviadas nem recebidas.": [
 "This server is blocked from Global. Messages are neither sent nor received.",
 "Este servidor está bloqueado de Global. Los mensajes no se envían ni se reciben."
-],
-"Exibe o link do perfil.": [
-"Shows the profile link.",
-"Muestra el enlace del perfil."
 ],
 "FAQ": [
 "FAQ",
@@ -1355,10 +1343,6 @@ window.I18N_DATA = {
 "Read now",
 "Leer ahora"
 ],
-"Libera os links.": [
-"Allows links.",
-"Permite los enlaces."
-],
 "Liberadas": [
 "Allowed",
 "Permitidas"
@@ -1366,10 +1350,6 @@ window.I18N_DATA = {
 "Liberar": [
 "Allow",
 "Permitir"
-],
-"Liga ou desliga o filtro. Por padrão os dois ficam liberados.": [
-"Turns the filter on or off. By default, both are allowed.",
-"Activa o desactiva el filtro. Por defecto, ambos están permitidos."
 ],
 "Ligue canais de servidores amigos, do Fluxer, do Discord ou do Stoat, sem passar pelo chat global.": [
 "Link channels from friendly servers, on Fluxer, Discord or Stoat, without going through the global chat.",
@@ -1435,13 +1415,13 @@ window.I18N_DATA = {
 "Shows the profile card, with your badges. There is a 5-second cooldown between uses.",
 "Muestra la tarjeta de perfil, con tus insignias. Hay un intervalo de 5 segundos entre usos."
 ],
-"Mostra o estado atual.": [
-"Shows the current status.",
-"Muestra el estado actual."
+"No painel, escolha o modo de envio e quais informações aparecem nas mensagens.": [
+"Choose the delivery mode and what appears in messages in the panel.",
+"Elige el modo de envío y los datos visibles en los mensajes desde el panel."
 ],
-"Mostra o estado da conexão, do webhook e dos filtros, e ajusta como as mensagens aparecem no seu servidor.": [
-"Shows the status of the connection, the webhook and the filters, and adjusts how messages appear on your server.",
-"Muestra el estado de la conexión, del webhook y de los filtros, y ajusta cómo aparecen los mensajes en tu servidor."
+"Abre o painel de configurações da conexão global ou da ponte.": [
+"Opens the settings panel for the global connection or bridge.",
+"Abre el panel de configuración de la conexión global o del puente."
 ],
 "Mostra o perfil de outra pessoa.": [
 "Shows another person's profile.",
@@ -1450,14 +1430,6 @@ window.I18N_DATA = {
 "Mostra o seu perfil.": [
 "Shows your profile.",
 "Muestra tu perfil."
-],
-"Mostra ou oculta o link do perfil nas mensagens enviadas daqui.": [
-"Shows or hides the profile link in messages sent from here.",
-"Muestra u oculta el enlace del perfil en los mensajes enviados desde aquí."
-],
-"Mostra ou oculta o nome do servidor nas mensagens enviadas daqui.": [
-"Shows or hides the server name in messages sent from here.",
-"Muestra u oculta el nombre del servidor en los mensajes enviados desde aquí."
 ],
 "Mostrar selos e o perfil": [
 "Show badges and profile",
@@ -1547,9 +1519,9 @@ window.I18N_DATA = {
 "On this page",
 "En esta página"
 ],
-"No Discord, os comandos são slash. Todos têm o campo opcional argumentos, onde você escreve as variáveis. O report não existe como slash, use a versão do Fluxer.": [
-"On Discord, the commands are slash commands. All of them have the optional argumentos field, where you type the variables. report doesn't exist as a slash command, use the Fluxer version.",
-"En Discord, los comandos son slash. Todos tienen el campo opcional argumentos, donde escribes las variables. El report no existe como slash, usa la versión de Fluxer."
+"No Discord, use a barra para escolher o comando e as opções disponíveis.": [
+"On Discord, type a slash to choose a command and its options.",
+"En Discord, escribe una barra para elegir el comando y sus opciones."
 ],
 "No Fluxer, os comandos começam com o prefixo g. e as variáveis vêm logo depois do nome.": [
 "On Fluxer, commands start with the g. prefix and the variables come right after the name.",
@@ -1763,10 +1735,6 @@ window.I18N_DATA = {
 "Participant",
 "Participante"
 ],
-"Passa a filtrar palavrões.": [
-"Starts filtering profanity.",
-"Empieza a filtrar palabrotas."
-],
 "Pausa o chat global neste servidor. As mensagens deixam de chegar e de sair, sem desconectar o canal.": [
 "Pauses the global chat on this server. Messages stop coming in and going out, without disconnecting the channel.",
 "Pausa el chat global en este servidor. Los mensajes dejan de llegar y de salir, sin desconectar el canal."
@@ -1882,10 +1850,6 @@ window.I18N_DATA = {
 "Quais dados o bot coleta, para que servem, por quanto tempo ficam guardados e como pedir a exclusão, conforme a LGPD.": [
 "What data the bot collects, what it is for, how long it is kept and how to request deletion, under the LGPD.",
 "Qué datos recopila el bot, para qué sirven, por cuánto tiempo se guardan y cómo pedir su eliminación, conforme a la LGPD."
-],
-"Qual filtro será alterado.": [
-"Which filter will be changed.",
-"Qué filtro se cambiará."
 ],
 "Qual é o seu problema?": [
 "What's your problem?",
@@ -2103,10 +2067,6 @@ window.I18N_DATA = {
 "All servers where Global is present, on all three platforms.",
 "Todos los servidores donde está Global, en las tres plataformas."
 ],
-"Troca o modo de mensagens para webhook.": [
-"Switches the message mode to webhook.",
-"Cambia el modo de mensajes a webhook."
-],
 "Trocar canal": [
 "Change channel",
 "Cambiar canal"
@@ -2123,13 +2083,13 @@ window.I18N_DATA = {
 "Everything about <em>Global,</em> out in the open.",
 "Todo sobre <em>Global,</em> a las claras."
 ],
-"Use <code>g.automod</code> para abrir o painel, ou direto, por exemplo, <code>g.automod palavroes on</code> e <code>g.automod links off</code>.": [
-"Use <code>g.automod</code> to open the dashboard, or go direct, for example <code>g.automod palavroes on</code> and <code>g.automod links off</code>.",
-"Usa <code>g.automod</code> para abrir el panel, o directo, por ejemplo, <code>g.automod palavroes on</code> y <code>g.automod links off</code>."
+"Abra <code>g.automod</code> e escolha os filtros no painel. No Discord, use <code>/automod</code>.": [
+"Open <code>g.automod</code> and choose the filters in the panel. On Discord, use <code>/automod</code>.",
+"Abre <code>g.automod</code> y elige los filtros en el panel. En Discord, usa <code>/automod</code>."
 ],
-"Use <code>g.config modo webhook</code> ou <code>g.config modo embed</code>. No Discord, escreva <code>/config</code> e coloque o texto no campo argumentos.": [
-"Use <code>g.config modo webhook</code> or <code>g.config modo embed</code>. On Discord, type <code>/config</code> and put the text in the arguments field.",
-"Usa <code>g.config modo webhook</code> o <code>g.config modo embed</code>. En Discord, escribe <code>/config</code> y coloca el texto en el campo argumentos."
+"Abra <code>g.config</code> e selecione o modo de envio no painel. No Discord, use <code>/config</code>.": [
+"Open <code>g.config</code> and select the delivery mode in the panel. On Discord, use <code>/config</code>.",
+"Abre <code>g.config</code> y elige el modo de envío en el panel. En Discord, usa <code>/config</code>."
 ],
 "Use <code>g.pausar</code>. As mensagens deixam de chegar e de sair, e o canal continua conectado. Para voltar, use <code>g.retomar</code>.": [
 "Use <code>g.pausar</code>. Messages stop coming in and going out, and the channel stays connected. To come back, use <code>g.retomar</code>.",

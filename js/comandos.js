@@ -23,7 +23,7 @@
       button.innerHTML = `<span><i>g.</i>${esc(args)}</span>`;
     } else {
       button.dataset.copy = `/${command.name}`;
-      button.innerHTML = `<span><span class="chip">/${esc(command.name)}</span>${example.args ? `<span class="chip chip--opt">argumentos</span>${esc(example.args)}` : ""}</span>`;
+      button.innerHTML = `<span><span class="chip">/${esc(command.name)}</span>${example.args ? ` ${esc(example.args)}` : ""}</span>`;
     }
 
     button.insertAdjacentHTML("beforeend", `<span class="snippet__copy">${esc(tr("Copiar"))}</span>`);

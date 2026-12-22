@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/perfil/stoat/:id",
-      "destination": "/perfil.html"
+      "destination": "/perfil"
     },
     {
       "source": "/api/perfil/stoat/:id",
