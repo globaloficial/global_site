@@ -31,6 +31,23 @@ function prepararAcoes(tag) {
   };
 }
 
+function mostrarEstatisticas({ mensagens, desde }) {
+  const lista = document.querySelector(".estatisticas-perfil");
+  if (Number.isSafeInteger(mensagens) && mensagens >= 0) {
+    const total = document.querySelector("#mensagens");
+    total.textContent = mensagens.toLocaleString("pt-BR");
+    total.parentElement.hidden = false;
+  }
+  if (Number.isFinite(desde) && desde > 0 && desde <= Date.now()) {
+    const data = document.querySelector("#desde");
+    data.textContent = new Intl.DateTimeFormat("pt-BR", {
+      month: "short", year: "numeric", timeZone: "UTC"
+    }).format(desde);
+    data.parentElement.hidden = false;
+  }
+  lista.hidden = !lista.querySelector("div:not([hidden])");
+}
+
 async function abrirPerfil() {
   const status = document.querySelector("[role=status]");
   const id = location.pathname.split("/").filter(Boolean).pop();
@@ -46,6 +63,7 @@ async function abrirPerfil() {
     document.title = perfil.nome + " · Global";
     document.querySelector("h1").textContent = perfil.nome;
     document.querySelector("#usuario").textContent = perfil.tag;
+    mostrarEstatisticas(perfil);
     prepararAcoes(perfil.tag);
     status.hidden = true;
     document.querySelector("#perfil").hidden = false;
