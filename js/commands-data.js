@@ -46,37 +46,19 @@ const COMMAND_GROUPS = [
       },
       {
         name: "config",
-        aliases: ["configurar", "configurações"],
+        aliases: [],
         permission: PERMISSION,
-        description: "Mostra o estado da conexão, do webhook e dos filtros, e ajusta como as mensagens aparecem no seu servidor.",
-        variables: [
-          { name: "modo", values: "embed | webhook", text: "Como as mensagens chegam ao canal. O webhook deixa a conversa mais natural e exige a permissão Gerenciar Webhooks." },
-          { name: "servidor", values: "mostrar | ocultar", text: "Mostra ou oculta o nome do servidor nas mensagens enviadas daqui." },
-          { name: "perfil", values: "mostrar | ocultar", text: "Mostra ou oculta o link do perfil nas mensagens enviadas daqui." },
-          { name: "recebidas", values: "mostrar | ocultar", text: "Mostra ou oculta o nome do servidor e o link do perfil nas mensagens que chegam no seu canal, para deixar cada mensagem mais limpa." }
-        ],
-        examples: [
-          { args: "", note: "Mostra o estado atual." },
-          { args: "modo webhook", note: "Troca o modo de mensagens para webhook." },
-          { args: "servidor ocultar", note: "Esconde o nome do servidor." },
-          { args: "perfil mostrar", note: "Exibe o link do perfil." },
-          { args: "recebidas ocultar", note: "Esconde a info dos outros servidores nas mensagens que chegam aqui." }
-        ]
+        description: "Abre o painel de configurações da conexão global ou da ponte.",
+        variables: [],
+        examples: [{ args: "", note: "No painel, escolha o modo de envio e quais informações aparecem nas mensagens." }]
       },
       {
         name: "automod",
         aliases: ["moderacao"],
         permission: PERMISSION,
-        description: "Escolhe se o servidor filtra palavrões e links. Sem variáveis, abre o painel de configuração.",
-        variables: [
-          { name: "filtro", values: "palavroes | links", text: "Qual filtro será alterado." },
-          { name: "estado", values: "on | off", text: "Liga ou desliga o filtro. Por padrão os dois ficam liberados." }
-        ],
-        examples: [
-          { args: "", note: "Abre o painel do automod." },
-          { args: "palavroes on", note: "Passa a filtrar palavrões." },
-          { args: "links off", note: "Libera os links." }
-        ]
+        description: "Abre o painel de filtros do servidor.",
+        variables: [],
+        examples: [{ args: "", note: "Ative ou desative os filtros de links e palavrões no painel." }]
       },
       {
         name: "ponte",
@@ -195,7 +177,7 @@ const PLATFORMS = {
   discord: {
     label: "Discord",
     prefix: "/",
-    note: "No Discord, os comandos são slash. Todos têm o campo opcional argumentos, onde você escreve as variáveis. O report não existe como slash, use a versão do Fluxer."
+    note: "No Discord, use a barra para escolher o comando e as opções disponíveis."
   },
   stoat: {
     label: "Stoat",

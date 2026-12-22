@@ -16,7 +16,7 @@ function createSnippet(command, example, platform) {
     button.innerHTML = `<span class="snippet__text"><i>${PLATFORMS[platform].prefix}</i>${escapeHtml(typed)}</span>`;
   } else {
     const option = example.args
-      ? `<span class="chip chip--option">argumentos</span><span class="snippet__value">${escapeHtml(example.args)}</span>`
+      ? ` <span class="snippet__value">${escapeHtml(example.args)}</span>`
       : "";
 
     button.innerHTML = `<span class="snippet__text"><span class="chip chip--command">/${escapeHtml(command.name)}</span>${option}</span>`;

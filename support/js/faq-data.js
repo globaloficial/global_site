@@ -16,7 +16,7 @@ const FAQ_GROUPS = [
       },
       {
         question: "Como troco entre embed e webhook?",
-        answer: "Use <code>g.config modo webhook</code> ou <code>g.config modo embed</code>. No Discord, escreva <code>/config</code> e coloque o texto no campo argumentos."
+        answer: "Abra <code>g.config</code> e selecione o modo de envio no painel. No Discord, use <code>/config</code>."
       }
     ]
   },
@@ -50,7 +50,7 @@ const FAQ_GROUPS = [
       },
       {
         question: "Como ajusto os filtros do meu servidor?",
-        answer: "Use <code>g.automod</code> para abrir o painel, ou direto, por exemplo, <code>g.automod palavroes on</code> e <code>g.automod links off</code>."
+        answer: "Abra <code>g.automod</code> e escolha os filtros no painel. No Discord, use <code>/automod</code>."
       },
       {
         question: "O Global guarda as minhas mensagens?",
