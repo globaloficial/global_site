@@ -68,7 +68,7 @@
 <tbody>
 <tr><td data-label="Dado">Mensagens enviadas no canal global: texto, anexos, figurinhas, nome, avatar, ID do autor, nome e ícone do servidor</td><td data-label="Para que serve">Retransmitir mensagens e moderar o chat público</td><td data-label="Por quanto tempo">Para moderação, o Global guarda por até 7 dias o texto e os links das mensagens públicas, o horário, a plataforma, os dados do autor e do servidor e o tipo de anexo. Só a equipe acessa o histórico. Os arquivos e as mensagens de pontes privadas ficam de fora. As cópias nos canais seguem as regras de cada servidor e plataforma.</td></tr>
 <tr><td data-label="Dado">Vínculo entre original e cópias: IDs da mensagem, do canal, do servidor e do autor, e a hora</td><td data-label="Para que serve">Sincronizar edição, exclusão e resposta, e permitir denúncias</td><td data-label="Por quanto tempo">7 dias, depois apagado automaticamente</td></tr>
-<tr><td data-label="Dado">Vínculo opcional entre contas do Fluxer e Discord, IDs, nomes e preferências de badges</td><td data-label="Para que serve">Acessar servidores autorizados e compartilhar badges</td><td data-label="Por quanto tempo">Até desvincular em Contas e badges. A sessão de login dura até sete dias.</td></tr>
+<tr><td data-label="Dado">Vínculo opcional entre contas do Fluxer, Discord e Stoat, IDs, nomes e preferências de badges</td><td data-label="Para que serve">Acessar servidores autorizados e compartilhar badges</td><td data-label="Por quanto tempo">Até desvincular em Contas e badges. A sessão de login dura até sete dias.</td></tr>
 <tr><td data-label="Dado">Auditoria interna de ações da equipe, responsável, motivo e IDs</td><td data-label="Para que serve">Verificar intervenções e apurar incidentes</td><td data-label="Por quanto tempo">90 dias</td></tr>
 <tr><td data-label="Dado">Perfil do usuário: ID, selos (badges), selo escolhido e se é da equipe</td><td data-label="Para que serve">Mostrar selos e o perfil</td><td data-label="Por quanto tempo">Até o usuário pedir a exclusão</td></tr>
 <tr><td data-label="Dado">Configuração do servidor: ID do servidor, plataforma (Fluxer, Discord ou Stoat), ID do canal conectado, pausa, filtros, cor, ícone, modo de envio, dados do webhook e identificadores do painel de configuração</td><td data-label="Para que serve">Fazer o chat global funcionar naquele servidor</td><td data-label="Por quanto tempo">Até a exclusão ser pedida pelo servidor</td></tr>
@@ -79,7 +79,8 @@
 </tbody>
 </table></div>
 </div>
-<p>O bot lê os comandos (prefixo <code>g.</code> no Fluxer e no Stoat, ou <code>/</code> no Discord) e as mensagens dos canais conectados. Ele não lê mensagens privadas e não processa as mensagens dos outros canais além de verificar se são comandos.</p>
+<p>O bot lê os comandos (prefixo <code>g.</code> no Fluxer e no Stoat, ou <code>/</code> no Discord) e as mensagens dos canais conectados. Na DM do Stoat, o Global identifica o comando g.vincular e envia um código de uso único. O código fica em memória por até três minutos. O vínculo guarda IDs, nomes e preferências de badges até a desvinculação. O perfil público do Stoat exibe nome, avatar, nome de usuário com a tag de quatro dígitos, mês e ano de criação da conta e total de mensagens enviadas pelo Stoat no Global. Ele não lista contas vinculadas ou servidores.</p>
+<p>Nas salas de voz do Discord, Fluxer e Stoat, o Global retransmite a voz e o áudio de bots aos servidores conectados. Para só ouvir, silencie o microfone. O áudio é processado em memória e não é gravado pelo Global. O painel mostra nomes, avatares, servidores e quem está falando. Os dados de conexão ficam salvos até a sala encerrar para permitir a reconexão.</p>
 </section>
 <section class="article__section" id="pontes">
 <h2>Pontes</h2>

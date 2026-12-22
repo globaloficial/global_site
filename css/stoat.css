@@ -1,0 +1,42 @@
+.login-stoat {
+  margin: auto;
+  width: min(440px, 92vw);
+  padding: clamp(22px, 5vw, 36px);
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.login-stoat::backdrop {background: rgba(12,16,32,.35); backdrop-filter: blur(6px)}
+.stoat-topo {display:flex; align-items:center; justify-content:space-between; margin-bottom:22px}
+.stoat-topo button {border:0; background:var(--bg2); color:var(--ink); font-size:23px; width:36px; height:36px; border-radius:50%; cursor:pointer}
+.login-stoat h2 {font-size:clamp(24px,5vw,32px); letter-spacing:-.055em; line-height:1.08; margin-bottom:14px}
+.login-stoat p {font-size:15px; color:var(--mute); line-height:1.55}
+.login-stoat code {color:var(--ink); background:var(--bg2); border-radius:6px; padding:2px 5px}
+.login-stoat label {display:block; margin:24px 0 8px; font-size:14px; font-weight:600}
+.login-stoat input {width:100%; padding:14px 10px; border:1px solid var(--line); border-radius:12px; font:600 clamp(16px,4vw,21px) monospace; text-align:center; color:var(--ink); background:var(--bg); letter-spacing:.12em}
+.login-stoat input:focus {outline:2px solid var(--accent); outline-offset:1px}
+.login-stoat small {display:block; font-size:13px; color:var(--mute); margin:10px 0}
+.login-stoat [role=alert] {color:#d04642}
+.login-stoat .btn {width:100%; margin-top:18px}
+
+.publico {width:min(456px,90vw); margin:0 auto; min-height:100svh; display:flex; flex-direction:column; justify-content:center; padding:32px 0}
+.publico .identidade {display:flex; align-items:center; justify-content:space-between; margin:0 6px 22px}
+.publico .identidade a,.publico .identidade span {display:inline-flex; align-items:center; gap:9px; font-weight:600}
+.publico article {padding:clamp(22px,6vw,40px); background:var(--card); border-radius:26px; border:1px solid var(--line); text-align:center}
+.publico .foto {width:100px; height:100px; border-radius:50%; object-fit:cover; margin:0 auto 20px; background:var(--bg2)}
+.publico h1 {font-size:clamp(32px,7vw,40px); line-height:1.1; letter-spacing:-.05em; overflow-wrap:anywhere}
+.publico p {color:var(--mute); overflow-wrap:anywhere}
+.publico #usuario {margin-top:6px; user-select:all; -webkit-user-select:all; font-variant-numeric:tabular-nums}
+.estatisticas-perfil {display:flex; margin:24px auto; padding:18px 0; border-block:1px solid var(--line)}
+.estatisticas-perfil div {flex:1; min-width:0; display:flex; flex-direction:column; justify-content:space-between; gap:6px}
+.estatisticas-perfil div:not([hidden]) + div {border-left:1px solid var(--line)}
+.estatisticas-perfil dt {font-size:clamp(12px,3.4vw,14px); color:var(--mute); padding:0 6px; text-wrap:balance}
+.estatisticas-perfil dd {font-size:clamp(19px,5vw,24px); font-weight:600; line-height:1.2; letter-spacing:-.04em; overflow-wrap:anywhere}
+.acoes-perfil {display:grid; gap:10px; margin:24px auto 20px}
+.acoes-perfil .btn {padding:0 12px}
+.acoes-perfil .btn:hover svg {transform:none}
+.publico #instrucao {font-size:14px; line-height:1.55; text-wrap:pretty}
+.publico #instrucao strong {color:var(--ink); font-weight:600}
+.publico #amigos:not([hidden]) {display:inline-block; font-size:14px; text-decoration:underline; margin-top:10px}
+.publico [hidden] {display:none}

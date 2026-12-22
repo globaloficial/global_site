@@ -99,7 +99,7 @@ async function saveServer(body) {
 
 function nomeModo(modo) {
   if (modo === "embed") return "Cartão";
-  return state.server?.servidor.plataforma === "stoat" ? "Máscara" : "Webhook";
+  return "Webhook";
 }
 
 function formatValue(campo, valor) {

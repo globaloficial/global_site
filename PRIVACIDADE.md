@@ -29,7 +29,9 @@ Cada plataforma tem as próprias regras e a própria política de privacidade, q
 | Registros (logs) do bot: nome de usuário, ID, nome e ID do servidor, IDs de canal, comandos usados, erros e horários. Os logs não guardam o texto das mensagens | Corrigir erros e investigar abusos | 30 dias, depois apagados automaticamente |
 | Denúncias feitas com `g.report`: conteúdo da mensagem denunciada, link da mídia, motivo, ID de quem denunciou e do denunciado | Moderação | Ficam no canal privado da equipe e são apagadas em até 90 dias |
 
-O bot lê os comandos (prefixo `g.` no Fluxer e no Stoat, ou `/` no Discord) e as mensagens dos canais conectados. Ele não lê mensagens privadas e não processa as mensagens dos outros canais além de verificar se são comandos.
+O bot lê os comandos (prefixo `g.` no Fluxer e no Stoat, ou `/` no Discord) e as mensagens dos canais conectados. Na DM do Stoat, o Global identifica o comando g.vincular e envia um código de uso único. O código fica em memória por até três minutos. O vínculo guarda IDs, nomes e preferências de badges até a desvinculação. O perfil público do Stoat exibe nome, usuário, avatar, mês de criação da conta, badges e total de mensagens. Ele não lista contas vinculadas ou servidores.
+
+Nas salas de voz do Discord, Fluxer e Stoat, o Global retransmite a voz e o áudio de bots aos servidores conectados. Para só ouvir, silencie o microfone. O áudio é processado em memória e não é gravado pelo Global. O painel mostra nomes, avatares, servidores e quem está falando. Os dados de conexão ficam salvos até a sala encerrar para permitir a reconexão.
 
 ## Pontes
 

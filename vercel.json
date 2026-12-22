@@ -2,6 +2,14 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/perfil/stoat/:id",
+      "destination": "/perfil.html"
+    },
+    {
+      "source": "/api/perfil/stoat/:id",
+      "destination": "https://api.globalbot.site/perfil/stoat/:id"
+    },
+    {
       "source": "/blog/:n",
       "destination": "/api/blog?n=:n"
     },

@@ -25,8 +25,16 @@ async function pagePerfil(view, token) {
     const data = await apiRequest(path);
     if (!isCurrent(token)) return;
     const user = Session.user;
-    const rede = PLATFORM_LABEL[data.outra];
-    const par = data.conta || data.confirmar;
+    const vinculadas = data.vinculadas || [];
+    const par = data.confirmar;
+    const livres = Object.keys(PLATFORM_LABEL).filter(rede => rede !== user.plataforma && !vinculadas.some(c => c.plataforma === rede));
+    function iniciar(plataforma) {
+      if (plataforma !== "stoat" && user.plataforma !== "stoat") return mudar("/iniciar", "POST", { plataforma });
+      entrarStoat(async codigo => {
+        const resposta = await apiRequest(path + "/iniciar", { method: "POST", body: { plataforma, codigo } });
+        location.assign(resposta.url);
+      });
+    }
     async function mudar(rota, method, body) {
       try {
         const resposta = await apiRequest(path + rota, { method, body });
@@ -38,15 +46,18 @@ async function pagePerfil(view, token) {
     }
     const conta = (nome, pessoa) => el("div", { class: "pessoa" }, avatar(pessoa),
       el("div", {}, el("strong", {}, pessoa.nome), el("p", { class: "muted" }, nome + " · " + pessoa.id)));
-    view.append(card("Contas", "Use os servidores das duas contas sem trocar de login. As badges são compartilhadas, as permissões de staff continuam na conta original.",
-      conta(PLATFORM_LABEL[user.plataforma], user), par && conta(rede, par),
-      !par && el("p", { class: "muted" }, "Confirme sua conta atual e entre com " + rede + ". Depois confira as duas contas antes de vincular."),
-      data.conta ? acao("Desvincular " + rede, () => {
-        if (confirmDialog("Desvincular as contas? Cada perfil volta a mostrar suas próprias badges.")) mudar("", "DELETE");
-      }) : data.confirmar ? el("div", { class: "acoes" },
+    view.append(card("Contas", "Gerencie seus servidores com um único login. As badges são compartilhadas e as permissões de equipe continuam na conta original.",
+      conta(PLATFORM_LABEL[user.plataforma], user),
+      user.plataforma === "stoat" && el("a", { href: "/perfil/stoat/" + user.id }, "Ver perfil público"),
+      ...vinculadas.map(c => el("div", { class: "linha" }, conta(PLATFORM_LABEL[c.plataforma], c),
+        acao("Desvincular", () => {
+          if (confirmDialog("Desvincular " + c.nome + " do " + PLATFORM_LABEL[c.plataforma] + "?")) mudar("/" + c.plataforma, "DELETE");
+        }))),
+      par && conta(PLATFORM_LABEL[par.plataforma], par),
+      par ? el("div", { class: "acoes" },
         acao("Confirmar vínculo", () => mudar("/vincular", "POST", { id: par.id }), "fill"),
-        acao("Cancelar", () => mudar("", "DELETE"))) :
-        acao("Vincular " + rede, () => mudar("/iniciar", "POST", {}), "fill")));
+        acao("Cancelar", () => mudar("/cancelar", "DELETE"))) :
+        el("div", { class: "acoes" }, livres.map(rede => acao("Vincular " + PLATFORM_LABEL[rede], () => iniciar(rede))))));
     const badges = new Map((data.definicoes || []).map(b => [b.id, b]));
     const obter = id => badges.get(id) || { nome: rotulos[id] || id, icone: id, azul: azuis.includes(id) };
     const grupos = [true, false].map(azul => data.badges.filter(b => azuis.includes(b) === azul));
