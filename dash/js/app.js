@@ -173,6 +173,10 @@ async function renderRoute() {
       return;
     }
     document.title = Session.user.administrador ? "Administrador — Painel do Global" : "Equipe — Painel do Global";
+    if (route.section === "cores") {
+      if (!Session.user.administrador) return mount(view, emptyState("ri-lock-line", "Área restrita", "Apenas administradores podem alterar cores."));
+      return pageCores(view, token);
+    }
     if (route.section === "anuncios") {
       if (!Session.user.administrador) return mount(view, emptyState("ri-lock-line", "Área restrita", "Apenas administradores podem enviar anúncios."));
       return pageAnuncios(view, token);

@@ -1,0 +1,49 @@
+.ed-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;container-type:inline-size}
+.ed-painel{padding:clamp(14px,2vw,26px);background:var(--card);border:1px solid var(--line);border-radius:24px}
+.ed-grid .ed-abas{width:100%;margin:0}
+.ed-abas button{flex:1;min-width:0;padding-inline:3px}
+.ed-abas button[aria-selected=true]{background:var(--accent);color:white}
+.ed-grid .inp,.ed-grid .sel{width:100%;min-width:0;margin:0;font:inherit;font-size:14px}
+.ed-grid textarea.inp{min-height:68px;line-height:1.5}
+.ed-grid .upd-field{display:flex;font-size:14px;gap:7px}
+.ed-linha,.ed-acoes,.ed-servidor,.ed-tags,.ed-autor,.ed-rodape{display:flex;align-items:center;gap:10px}
+.ed-linha{justify-content:space-between}
+.ed-tags,.ed-acoes{flex-wrap:wrap;gap:6px}
+.ed-acoes{justify-content:flex-end}
+.ed-grid .btn:disabled{opacity:.45;cursor:not-allowed}
+.ed-tags{margin-top:9px}
+.ed-tags button{font:12px ui-monospace,monospace;padding:5px 8px;background:var(--n2);border-radius:8px;color:var(--ink)}
+.ed-tags button:hover{background:var(--accent);color:#fff}
+.ed-dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ed-grid .row{display:flex;justify-content:space-between;align-items:center;padding-block:8px;margin:0}
+.ed-chat{background:#101113;color:#f5f5f7;border-radius:18px;font-size:14px;overflow-wrap:anywhere}
+.ed-canal{border-bottom:1px solid #ffffff18;padding:14px 18px;font-weight:600}
+.ed-post{padding:18px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:11px}
+.ed-bot,.ed-post>.av{width:36px;height:36px;border-radius:50%;background:white}
+.ed-autor{font-weight:700;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.ed-autor b{font-size:10px;padding:1px 4px;border-radius:4px;background:#5865f2}
+.ed-autor time{font-size:12px;color:#acaeb6;font-weight:400}
+.ed-embed{background:#1e1f23;border-left:4px solid;border-radius:5px 11px 11px 5px;padding:14px;display:flex;gap:10px;justify-content:space-between}
+.ed-embed .av{vertical-align:middle;width:20px;height:20px;font-size:11px;margin-right:5px}
+.ed-embed .ed-foto{border-radius:9px;width:clamp(44px,7cqw,70px);height:clamp(44px,7cqw,70px);flex-shrink:0;font-size:20px;margin:0}
+.ed-link:hover{text-decoration:underline}
+.ed-texto{white-space:pre-wrap;margin-top:8px}
+.ed-rodape{font-size:12px;margin-top:15px;gap:3px}
+.ed-servidor{font-size:14px;min-height:50px;padding-bottom:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.ed-linha input[type=color]{border:none;width:36px;height:32px;background:none;cursor:pointer}
+.ed-plano{height:155px;position:relative;background-image:linear-gradient(transparent,#000),linear-gradient(to right,#fff,transparent);border-radius:15px;touch-action:none;cursor:crosshair}
+.ed-plano i{width:16px;height:16px;transform:translate(-50%,-50%);position:absolute;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #0007;pointer-events:none}
+.ed-matiz{appearance:none;width:100%;height:12px;border-radius:10px;background:linear-gradient(90deg,red,#ff0,lime,cyan,blue,magenta,red);cursor:pointer}
+.ed-matiz::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #0007}
+.ed-valores{display:grid;grid-template-columns:1.5fr repeat(3,1fr) 1.6fr;gap:7px}
+.ed-valores .inp{padding:0 4px;text-align:center;appearance:textfield}
+.ed-valores .inp::-webkit-inner-spin-button{appearance:none}
+@media(max-width:940px){.ed-grid{grid-template-columns:minmax(0,1fr)}}
+@container(max-width:680px){.ed-grid>.stack{grid-column:1/-1}.ed-post{padding:12px;gap:8px}.ed-valores .inp{font-size:12px}.ed-embed{padding:10px}.ed-dupla .sel{padding-left:9px}}
+@container(max-width:340px){.ed-valores{grid-template-columns:repeat(3,1fr)}.ed-valores label:first-child{grid-column:span 2}.ed-valores label:last-child{grid-column:3;grid-row:1}.ed-dupla{grid-template-columns:1fr}.ed-post{grid-template-columns:minmax(0,1fr)}.ed-post>.av,.ed-bot{display:none}}
+.ed-fotos:not(:empty){display:flex;gap:5px;margin-top:8px}
+.ed-fotos img{flex:1;min-width:0;max-height:180px;object-fit:cover;border-radius:9px}
+.ed-grid [hidden]{display:none}
+.editor .ed-grid .upd-field{display:flex}
+.editor .ed-grid .row{display:flex;width:100%}
+.editor .ed-grid .inp{font:14px/1.5 "DM Sans",sans-serif}
