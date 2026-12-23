@@ -35,6 +35,7 @@ const SERVER_SECTIONS = [
 ];
 
 const TEAM_SECTIONS = [
+  { id: "cores", label: "Cores dos servidores", icon: "ri-palette-line", admin: true },
   { id: "anuncios", label: "Anúncios", icon: "ri-megaphone-line", admin: true },
   { id: "badges", label: "Gerenciar badges", icon: "ri-award-line" },
   { id: "chat", label: "Chat ao vivo", icon: "ri-live-line" },
@@ -98,7 +99,7 @@ async function saveServer(body) {
 }
 
 function nomeModo(modo) {
-  if (modo === "embed") return "Cartão";
+  if (modo === "embed") return "Embed";
   return "Webhook";
 }
 
@@ -257,28 +258,19 @@ function pageFilters(view) {
 function pageMessages(view, token) {
   const { config } = state.server;
   const modos = el("div", { class: "seg seg--s" });
-  const preview = el("div", { class: "prev" });
-  const icone = ajuste("mostrarIcone", "Mostrar o ícone do servidor", "Aparece no rodapé do cartão.");
+  const icone = ajuste("mostrarIcone", "Mostrar o ícone do servidor", "Permite o ícone no rodapé das embeds enviadas.");
   const recebidas = ajuste("ocultarInfoRecebida", "Informações de outros servidores", "Mostra a origem e o perfil nas mensagens recebidas.", true);
   function mostrar(modo) {
     for (const btn of modos.children) btn.setAttribute("aria-selected", String(btn.value === modo));
-    $(".sw", icone).disabled = modo !== "embed";
-    preview.classList.toggle("is-text", modo === "webhook");
-    mount(preview, el("span", { class: "av" }, "L"),
-      el("div", { class: "prev__b" }, el("strong", {}, "[Staff] [Discord] Lia (lia)"),
-        el("span", {}, "Alguém aí joga hoje à noite?"),
-        $(".sw", recebidas).checked && el("small", { class: "muted" }, "Aurora · Ver perfil")));
   }
-  for (const value of ["webhook", "embed"]) {
-    const label = nomeModo(value);
-    modos.append(el("button", { type: "button", value, onclick: () => { alterar("modoEnvio", value); mostrar(value); } }, label));
+  for (const value of ["embed", "webhook"]) {
+    modos.append(el("button", { type: "button", value, onclick: () => { alterar("modoEnvio", value); mostrar(value); } }, nomeModo(value)));
   }
-  recebidas.onchange = () => mostrar($('[aria-selected="true"]', modos).value);
+  recebidas.onchange = () => $$(".ed-painel textarea", view).forEach(input => input.dispatchEvent(new Event("input")));
   mostrar(config.modoEnvio);
   mount(view, pageHead("Mensagens", "Defina como cada mensagem aparece no seu canal."),
-    el("div", { class: "grid2" }, card("Modo de envio", null, modos, icone,
-      ajuste("ocultarPerfil", "Mostrar o perfil", "Inclui o link para o perfil nas mensagens enviadas.", true), recebidas),
-      card("Prévia", null, preview)),
+    el("div", { class: "grid2" }, card("Modo de envio", "Escolha o formato usado neste canal. Você pode editar os dois modelos abaixo.", modos, recebidas),
+      card("Informações enviadas", null, icone, ajuste("ocultarPerfil", "Mostrar o perfil", "Permite links para o perfil nas mensagens enviadas.", true))),
     editorPorDestino(token));
 }
 

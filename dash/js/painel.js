@@ -89,7 +89,7 @@ function editorPorDestino(token) {
   const seletor = el("select", { class: "sel", onchange: mostrar });
   const campos = el("div");
   const aviso = el("div", { class: "muted", role: "status" });
-  const painel = el("details", { class: "editor", hidden: !permissoes.dono },
+  const painel = el("details", { class: "editor", open: true, hidden: !permissoes.dono },
     el("summary", {}, "Personalizar mensagem"),
     el("label", { class: "field" }, el("span", {}, "Destino"), seletor),
     aviso, campos);
@@ -106,7 +106,7 @@ function editorPorDestino(token) {
     const destino = destinos.get(seletor.value);
     if (!destino) return;
     if (!destino.editor) {
-      destino.editor = camposLayout(destino.layout, async layout => {
+      destino.editor = camposLayout(destino.layout, async (layout, modo) => {
         if (state.salvando || !isCurrent(token)) return;
         state.salvando = true;
         $("#saveb").disabled = true;
@@ -116,6 +116,7 @@ function editorPorDestino(token) {
           if (!isCurrent(token)) return;
           if (destino.url === base) config.layout = dados.config.layout;
           destino.layout = layout;
+          destino.modo = modo;
           destino.editor = null;
           mostrar();
           toast(destino.url === base ? "Formato do chat global salvo" : "Layout da ponte salvo");
@@ -126,7 +127,7 @@ function editorPorDestino(token) {
           $("#saveb").disabled = false;
           state.salvando = false;
         }
-      });
+      }, destino.modo);
     }
     mount(campos, destino.editor);
   }
@@ -170,52 +171,6 @@ function editorPorDestino(token) {
 
 function editorLayout(layout, salvar) {
   return el("details", { class: "editor" }, el("summary", {}, "Personalizar mensagem"), camposLayout(layout, salvar));
-}
-
-function camposLayout(layout, salvar) {
-  const modelo = modeloSalvo(layout);
-  const autor = el("input", { class: "input", spellcheck: "false", value: modelo.autor });
-  const corpo = el("textarea", { class: "input", rows: 4, spellcheck: "false" }, modelo.corpo);
-  const preview = el("div", { class: "amostra" });
-  const aviso = el("p", { class: "muted", role: "status" });
-  const confirmar = acao("Salvar formato", () => {
-    if (!erroFormato(autor.value, corpo.value)) salvar({ autor: autor.value.trim(), corpo: corpo.value.trim() });
-  }, "fill");
-  const exemplo = { badge: "Staff", plataform: "Fluxer", nickname: "Lia", username: "lia", servername: "Aurora", message: "Alguém aí joga hoje à noite?" };
-  function atualizar() {
-    const erro = erroFormato(autor.value, corpo.value);
-    confirmar.disabled = Boolean(erro);
-    aviso.textContent = erro || "Formato válido.";
-    aviso.classList.toggle("invalido", Boolean(erro));
-    preview.hidden = Boolean(erro);
-    if (erro) return;
-    const nome = preencherFormato(autor.value, exemplo, () => "").replace(/ +/g, " ");
-    let link;
-    const texto = preencherFormato(corpo.value, exemplo, rotulo => {
-      link = el("span", { class: "link-exemplo" }, rotulo);
-      return "\0";
-    });
-    const [antes, depois] = texto.split("\0");
-    mount(preview, el("strong", {}, nome), el("p", {}, antes, link, depois));
-  }
-  function campo(titulo, input, funcoes) {
-    input.oninput = atualizar;
-    const inserir = valor => {
-      input.setRangeText(valor, input.selectionStart, input.selectionEnd, "end");
-      input.focus();
-      atualizar();
-    };
-    return el("div", {}, el("label", {}, titulo, input),
-      el("div", { class: "acoes" }, funcoes.map(f => acao(f, () => inserir(f)))));
-  }
-  atualizar();
-  const nomes = ["$badge", "$plataform", "$nickname", "$username"];
-  return el("div", { class: "stack" },
-    el("p", { class: "muted" }, "Use $badge e $nickname no autor e $message na mensagem. $username é opcional. Clique numa função para inserir no cursor."),
-    campo("Autor", autor, nomes), campo("Mensagem", corpo, ["$message", "$servername", "$profile{Ver perfil}", ...nomes]),
-    aviso, preview, el("p", { class: "muted" }, "Ficou com dúvidas? ",
-      el("a", { href: "/docs/wiki/linguagem", target: "_blank", rel: "noopener" }, "Consulte a wiki da linguagem.")),
-    el("div", { class: "acoes" }, confirmar, acao("Restaurar padrão", () => salvar(null))));
 }
 
 async function metricas(numeros, grafico, total, token) {
