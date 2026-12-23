@@ -51,3 +51,13 @@
 .ed-emojis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
 .ed-emojis .inp{width:100%;min-width:0}
 .badge-item{flex-wrap:wrap}
+.ed-cor,.ed-pipeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ed-cor{background:var(--n2);padding:10px;border-radius:14px;font-size:13px}
+.ed-cor strong{display:block}
+.ed-cor i{width:24px;height:24px;border:1px solid var(--line);border-radius:50%}
+.ed-pipeta small{flex:1 1 150px}
+.anuncio-campos .ed-pipeta{grid-column:1/-1}
+.ed-modal{margin:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;width:min(92vw,510px);padding:20px;overflow-wrap:anywhere}
+.ed-modal::backdrop{background:rgb(0 0 0/.58)}
+.ed-modal .stack>img{max-width:100%;max-height:60vh;justify-self:center;align-self:center;cursor:crosshair}
+.ed-modal textarea{min-height:120px;resize:vertical}

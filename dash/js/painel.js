@@ -268,18 +268,44 @@ function pageChat(view, token) {
     mount(lista);
     carregar();
   }
-  async function moderar(m, tipo) {
-    let texto;
-    if (tipo === "editar") {
-      texto = prompt("Editar as cópias do Global. A edição será identificada e o original será preservado.", m.texto);
-      if (!texto?.trim()) return;
-    }
-    const motivo = prompt("Informe o motivo para " + tipo + " · " + m.usuario.nome);
-    if (!motivo?.trim() || !confirmDialog("Confirmar a ação de " + tipo + "? Ela ficará registrada na auditoria privada.")) return;
-    try {
-      const r = await apiRequest(path + "/" + m.id + "/" + tipo, { method: "POST", body: { texto, motivo } });
-      toast(r.resultado);
-    } catch (e) { toast(e.message, "error"); }
+  function moderar(m, tipo) {
+    const editar = tipo === "editar";
+    const titulo = { editar: "Editar cópias", apagar: "Excluir mensagem", banir: "Banir do Global" }[tipo];
+    const texto = el("textarea", { class: "inp", required: true, maxlength: 1500 });
+    texto.value = m.texto || "";
+    const motivo = el("input", { class: "inp", required: true, maxlength: 200 });
+    const erroForm = el("small", { role: "alert" });
+    const confirmar = el("button", { class: "btn btn--sm btn--" + (editar ? "fill" : "danger"), type: "submit" }, editar ? "Salvar edição" : titulo);
+    const form = el("form", { class: "stack" },
+      el("h3", {}, titulo),
+      el("div", { class: "pessoa" }, avatar(m.usuario),
+        el("div", { "data-no-i18n": true }, el("strong", {}, m.usuario.nome),
+          el("p", {}, PLATFORM_LABEL[m.plataforma] + " · " + m.usuario.id))),
+      editar ? el("label", { class: "upd-field" }, "Mensagem", texto) : el("p", { "data-no-i18n": true }, m.texto),
+      editar && el("small", { class: "muted" }, "As cópias serão marcadas como editadas. A mensagem original será preservada."),
+      el("label", { class: "upd-field" }, "Motivo", motivo), erroForm,
+      el("div", { class: "ed-acoes" }, acao("Cancelar", () => janela.close()), confirmar));
+    const janela = el("dialog", { class: "ed-modal", "aria-label": titulo }, form);
+    janela.onclose = () => janela.remove();
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (!isCurrent(token) || confirmar.disabled) return;
+      if (!motivo.value.trim() || (editar && !texto.value.trim())) return erroForm.textContent = "Preencha os campos.";
+      if (!confirmDialog("Confirmar a ação de " + tipo + "? Ela ficará registrada na auditoria privada.")) return;
+      confirmar.disabled = true;
+      try {
+        const body = { motivo: motivo.value.trim() };
+        if (editar) body.texto = texto.value;
+        const r = await apiRequest(path + "/" + m.id + "/" + tipo, { method: "POST", body });
+        janela.close();
+        toast(r.resultado);
+      } catch (erro) {
+        erroForm.textContent = erro.message;
+        confirmar.disabled = false;
+      }
+    };
+    view.append(janela);
+    janela.showModal();
   }
   function linha(m) {
     const u = m.usuario;

@@ -48,7 +48,7 @@ function pageAnuncios(view, token) {
   const descricao = el("textarea", { class: "inp", maxlength: 1800, required: true, placeholder: "Escreva seu anúncio…" });
   const rodape = el("input", { class: "inp", maxlength: 90, placeholder: "Opcional" });
   const cor = el("input", { type: "color", class: "anuncio-cor", value: "#0330ef" });
-  const cabecalho = el("div", { class: "anuncio-campos" }, campo("Título", titulo), campo("Cor", cor));
+  const cabecalho = el("div", { class: "anuncio-campos" }, campo("Título", titulo), campo("Cor", cor), contaGotas(cor));
   const final = campo("Rodapé", rodape);
   const enviar = el("button", { type: "submit", class: "btn btn--sm btn--fill", disabled: true }, "Enviar anúncio");
   const progresso = el("div", { class: "muted", role: "status" });

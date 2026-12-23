@@ -30,7 +30,7 @@ function formatDate(timestamp) {
 }
 
 function avatarSource(item) {
-  if (item.plataforma !== "discord" || !item.icone) return item.icone || item.avatar;
+  if (item.plataforma !== "discord" || !item.icone) return item.icone || item.avatar || item.avatarUrl;
 
   const file = item.icone.split("?")[0].split("/").pop();
   const hash = file.split(".")[0];
@@ -45,9 +45,10 @@ function avatar(item, className = "") {
   const source = avatarSource(item);
 
   if (source) {
-    const image = el("img", { src: source, alt: "", referrerpolicy: "no-referrer" });
+    const image = el("img", { alt: "", referrerpolicy: "no-referrer" });
 
     image.addEventListener("load", () => mount(wrapper, image));
+    image.src = source;
   }
 
   return wrapper;
