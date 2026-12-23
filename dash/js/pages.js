@@ -242,7 +242,7 @@ function pageConnection(view) {
   };
   mount(view, pageHead("Conexão Global", "Escolha o canal da conexão e controle o que passa por ele."),
     card(null, null, el("label", { class: "field" }, el("span", {}, "Canal do chat global"), select),
-      ativo, ajuste("ocultarServidor", "Mostrar o nome do servidor", "Exibe de qual servidor cada mensagem veio.", true),
+      ativo, ajuste("ocultarServidor", "Mostrar o nome do servidor", "Ao ocultar, as embeds mostram “Recurso indisponível”. Nos webhooks, o nome e o link do perfil desaparecem.", true),
       config.conectado && acao("Desconectar", () => {
         if (confirmDialog("Desconectar este servidor do chat global e descartar ajustes pendentes?")) saveServer({ canalId: null });
       }, "danger")));
@@ -258,7 +258,7 @@ function pageFilters(view) {
 function pageMessages(view, token) {
   const { config } = state.server;
   const modos = el("div", { class: "seg seg--s" });
-  const servidor = ajuste("ocultarServidor", "Mostrar o nome do servidor", "Se desativado, aparece Recurso indisponível.", true);
+  const servidor = ajuste("ocultarServidor", "Mostrar o nome do servidor", "Ao ocultar, as embeds mostram “Recurso indisponível”. Nos webhooks, o nome e o link do perfil desaparecem.", true);
   const recebidas = ajuste("ocultarInfoRecebida", "Informações de outros servidores", "Só pode ser desativado em webhooks.", true);
   function mostrar(modo) {
     const controle = $(".sw", recebidas);
