@@ -25,7 +25,13 @@
     }, hold);
   };
 
-  play();
+  if (location.pathname.replace(/\/$/, "") === "/invite") {
+    root.classList.remove("veil");
+    veil.classList.add("gone");
+    document.dispatchEvent(new Event("veil:done"));
+  } else {
+    play();
+  }
 
   addEventListener("pageshow", (event) => {
     if (!event.persisted) return;
