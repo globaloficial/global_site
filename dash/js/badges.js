@@ -13,6 +13,24 @@ function seloBadge(b, destaque = false) {
     destaque && icon("ri-star-fill"), b.imagem ? el("img", { src: b.imagem, alt: "", width: 22, height: 22 }) : icon(iconesBadge[b.icone]?.[1] || "ri-award-line"), b.nome);
 }
 
+async function baixarEmojiBadge(nome, fonte) {
+  try {
+    const imagem = typeof fonte === "string" ? await createImageBitmap(await (await fetch(fonte)).blob()) : fonte;
+    const tela = el("canvas", { width: 128, height: 128 });
+    const ctx = tela.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(imagem, 22, 22, 84, 84);
+    imagem.close?.();
+    const png = await new Promise(resolve => tela.toBlob(resolve, "image/png"));
+    const url = URL.createObjectURL(png);
+    const arquivo = nome.normalize("NFD").replace(/[^a-z0-9]/gi, "").toLowerCase() || "badge";
+    el("a", { href: url, download: arquivo + ".png" }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch {
+    toast("Não consegui baixar o ícone. Confira a imagem.", "error");
+  }
+}
+
 async function pageTeamBadges(view, token) {
   const path = "/dash/equipe/badges";
   const admin = Session.user.administrador;
@@ -60,6 +78,7 @@ async function pageTeamBadges(view, token) {
           herdada ? "Da conta vinculada" : "Atribuída pelo cargo"));
         else row.append(acao(possui ? "Remover" : "Conceder", () => alterar(b, !possui), possui ? "danger" : "line"));
       }
+      if (b.imagem) row.append(acao("Baixar imagem pequena", () => baixarEmojiBadge(b.nome, b.imagem)));
       row.append(el("button", { type: "button", class: "btn btn--sm btn--line badge-editar", "aria-label": "Editar " + b.nome,
         title: "Editar badge", onclick: () => editar(b) }, icon("ri-pencil-line"), "Editar"));
       return row;
@@ -87,11 +106,17 @@ async function pageTeamBadges(view, token) {
     icone.append(el("option", { value: "personalizado", selected: !!b?.imagem }, "Imagem personalizada"));
     const arquivo = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", class: "badge-arquivo" });
     const tela = el("canvas", { width: 128, height: 128 });
+    const baixar = acao("Baixar imagem pequena", () => baixarEmojiBadge(nome.value, imagem ? tela : b?.imagem));
+    const emojis = Object.fromEntries(Object.keys(PLATFORM_LABEL).map(rede => [rede, el("input", {
+      class: "inp", placeholder: rede === "stoat" ? ":ID:" : "<:nome:ID>", maxlength: 64, spellcheck: "false",
+      value: b?.emojis?.[rede] || ""
+    })]));
     let imagem = null;
     let versao = 0;
     const previa = el("div", { class: "badge-previa" });
     const atualizar = () => {
       const personalizada = icone.value === "personalizado";
+      baixar.hidden = !personalizada || !(imagem || b?.imagem);
       const selo = seloBadge({ nome: nome.value.trim() || "Nova badge", icone: icone.value, azul, imagem: personalizada && b?.imagem });
       if (personalizada && imagem) selo.firstChild.replaceWith(tela);
       mount(previa, selo);
@@ -131,13 +156,17 @@ async function pageTeamBadges(view, token) {
     const fechar = () => { editor.hidden = true; mount(editor); };
     const salvar = enviar(b ? "Salvar alterações" : "Criar badge");
     const form = el("form", { class: "stack" }, el("div", { class: "badge-form" }, campo("Nome", nome), campo("Ícone", icone), previa),
-      campo("Enviar imagem · PNG, JPG ou WebP até 4 MB", arquivo),
+      campo("Enviar imagem · PNG, JPG ou WebP até 4 MB", arquivo), baixar,
+      el("h3", {}, "Emojis da badge"),
+      el("p", { class: "muted" }, "Cole o emoji de cada plataforma para usar no perfil e nos cartões compatíveis. Deixe em branco para manter o ícone padrão."),
+      el("div", { class: "ed-emojis" }, Object.entries(emojis).map(([rede, entrada]) => campo(PLATFORM_LABEL[rede], entrada))),
       el("div", { class: "member__actions" }, salvar, acao("Cancelar", fechar)));
     form.oninput = atualizar;
     form.onsubmit = e => {
       e.preventDefault();
       if (salvar.disabled) return;
-      let body = { nome: nome.value, icone: icone.value };
+      const codigos = Object.fromEntries(Object.entries(emojis).map(([rede, entrada]) => [rede, entrada.value.trim()]));
+      let body = { nome: nome.value, icone: icone.value, emojis: codigos };
       if (icone.value === "personalizado") {
         if (!imagem && !b?.imagem) return toast("Escolha uma imagem.", "error");
         if (imagem) {
@@ -180,11 +209,48 @@ async function pageTeamBadges(view, token) {
     });
   };
   mount(view, pageHead("Gerenciar badges", "Busque uma conta para conceder ou remover badges.", criar), editor,
-    card("Buscar usuário", null, busca, pessoa), card(admin ? "Catálogo de badges" : "Badges brancas", admin ? "As badges são visuais. O acesso administrativo depende da conta do Fluxer." : null, lista));
+    admin && logosDasPlataformas(token), card("Buscar usuário", null, busca, pessoa), card(admin ? "Catálogo de badges" : "Badges brancas", admin ? "As badges são visuais. O acesso administrativo depende da conta do Fluxer." : null, lista));
   await executar(async () => {
     const data = await apiRequest(path);
     if (!isCurrent(token)) return;
     catalogo = data.catalogo;
     desenhar();
   });
+}
+
+function logosDasPlataformas(token) {
+  const url = "/dash/equipe/logos";
+  const area = el("div", { class: "stack" });
+  const painel = el("details", { class: "editor" }, el("summary", {}, "Logos das plataformas"), area);
+  let carregado = false;
+  painel.ontoggle = async () => {
+    if (!painel.open || carregado) return;
+    carregado = true;
+    mount(area, "Carregando…");
+    try {
+      const { logos } = await apiRequest(url);
+      if (!isCurrent(token)) return;
+      mount(area, el("p", { class: "muted" }, "Cole o emoji da plataforma de origem em cada rede que recebe a mensagem. No Stoat, a origem continua em texto."));
+      for (const [rede, nome] of Object.entries(PLATFORM_LABEL)) {
+        const entrada = destino => el("input", { class: "inp", placeholder: "<:nome:ID>", maxlength: 64, spellcheck: "false", value: logos[rede]?.[destino] || "" });
+        const discord = entrada("discord"), fluxer = entrada("fluxer");
+        const salvar = acao("Salvar logo", async () => {
+          salvar.disabled = true;
+          try {
+            await apiRequest(url + "/" + rede, { method: "PATCH", body: { discord: discord.value.trim(), fluxer: fluxer.value.trim() } });
+            if (isCurrent(token)) toast("Logo salvo");
+          } catch (erro) {
+            if (isCurrent(token)) toast(erro.message, "error");
+          } finally { salvar.disabled = false; }
+        }, "fill");
+        area.append(el("h3", {}, el("img", { class: "ed-rede", src: "/assets/icons/" + rede + ".png", alt: "" }), " " + nome),
+          el("div", { class: "ed-emojis" }, el("label", { class: "upd-field" }, "No Discord", discord),
+            el("label", { class: "upd-field" }, "No Fluxer", fluxer)), el("div", { class: "ed-acoes" }, salvar));
+      }
+    } catch (erro) {
+      carregado = false;
+      mount(area, erro.message);
+    }
+  };
+  return card(null, null, painel);
 }

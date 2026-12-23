@@ -90,7 +90,7 @@ function editorPorDestino(token) {
   const campos = el("div");
   const aviso = el("div", { class: "muted", role: "status" });
   const painel = el("details", { class: "editor", open: true, hidden: !permissoes.dono },
-    el("summary", {}, "Personalizar mensagem"),
+    el("summary", {}, "Personalizar webhook"),
     el("label", { class: "field" }, el("span", {}, "Destino"), seletor),
     aviso, campos);
   const bloco = card(null, null, painel);
@@ -106,7 +106,7 @@ function editorPorDestino(token) {
     const destino = destinos.get(seletor.value);
     if (!destino) return;
     if (!destino.editor) {
-      destino.editor = camposLayout(destino.layout, async (layout, modo) => {
+      destino.editor = camposLayout(destino.layout, async layout => {
         if (state.salvando || !isCurrent(token)) return;
         state.salvando = true;
         $("#saveb").disabled = true;
@@ -116,7 +116,6 @@ function editorPorDestino(token) {
           if (!isCurrent(token)) return;
           if (destino.url === base) config.layout = dados.config.layout;
           destino.layout = layout;
-          destino.modo = modo;
           destino.editor = null;
           mostrar();
           toast(destino.url === base ? "Formato do chat global salvo" : "Layout da ponte salvo");
@@ -127,7 +126,7 @@ function editorPorDestino(token) {
           $("#saveb").disabled = false;
           state.salvando = false;
         }
-      }, destino.modo);
+      });
     }
     mount(campos, destino.editor);
   }
@@ -170,7 +169,7 @@ function editorPorDestino(token) {
 }
 
 function editorLayout(layout, salvar) {
-  return el("details", { class: "editor" }, el("summary", {}, "Personalizar mensagem"), camposLayout(layout, salvar));
+  return el("details", { class: "editor" }, el("summary", {}, "Personalizar webhook"), camposLayout(layout, salvar));
 }
 
 async function metricas(numeros, grafico, total, token) {
