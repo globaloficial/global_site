@@ -1,3 +1,43 @@
+function textoAnuncio(texto) {
+  return texto.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g).map((parte, i) => {
+    if (i % 2 === 0) return parte;
+    if (parte.startsWith("**")) return el("strong", {}, parte.slice(2, -2));
+    if (parte.startsWith("`")) return el("code", {}, parte.slice(1, -1));
+    return el("span", { class: "anuncio-link" }, parte.slice(1, parte.indexOf("]")));
+  });
+}
+
+function previaAnuncio(webhook) {
+  const icone = "/assets/anuncio.png";
+  const selo = el("span", { class: "anuncio-selo" });
+  const texto = el("div", { class: "anuncio-texto" });
+  const autor = !webhook && el("strong", { class: "anuncio-autor" },
+    el("img", { src: icone, alt: "", width: 20, height: 20 }), "Anúncios do Global");
+  const chat = el("div", { class: "anuncio-previa", "data-no-i18n": true },
+    el("img", { src: webhook ? icone : "/assets/icons/earth.png", alt: "", width: 38, height: 38 }),
+    el("div", {}, el("div", { class: "anuncio-nome" },
+      el("strong", {}, webhook ? "Anúncio do Global" : "Global"), selo), texto));
+  const painel = el("section", { class: "anuncio-caso" },
+    el("h4", {}, webhook ? "Com webhook" : "Sem webhook"), chat);
+
+  function atualizar(plataforma, anuncio) {
+    const stoat = plataforma === "stoat";
+    const embed = !webhook || anuncio.formato === "embed";
+    chat.dataset.plataforma = plataforma;
+    selo.textContent = plataforma === "discord" ? "APP" : stoat && webhook ? "WEBHOOK" : "BOT";
+    texto.classList.toggle("anuncio-embed", embed);
+    texto.style.borderLeftColor = anuncio.cor;
+    const titulo = anuncio.titulo.trim();
+    const rodape = anuncio.rodape.trim();
+    let descricao = anuncio.descricao.trim() || "…";
+    if (stoat && rodape) descricao += "\n\n" + rodape;
+    if (stoat && !webhook && titulo) descricao = "**" + titulo + "**\n\n" + descricao;
+    mount(texto, autor, titulo && (!stoat || webhook) && el("strong", {}, titulo),
+      el("div", {}, textoAnuncio(descricao)), !stoat && rodape && el("small", {}, rodape));
+  }
+  return { painel, atualizar };
+}
+
 function pageAnuncios(view, token) {
   const caminho = "/dash/equipe/anuncios";
   const campo = (label, input) => el("label", { class: "upd-field" }, label, input);
@@ -12,25 +52,33 @@ function pageAnuncios(view, token) {
   const final = campo("Rodapé", rodape);
   const enviar = el("button", { type: "submit", class: "btn btn--sm btn--fill", disabled: true }, "Enviar anúncio");
   const progresso = el("div", { class: "muted", role: "status" });
-  const previa = el("div", { class: "anuncio-texto", "data-no-i18n": true });
+  let plataforma = "discord";
+  const previas = [previaAnuncio(true), previaAnuncio(false)];
+  const redes = el("div", { class: "seg seg--s", role: "group", "aria-label": "Plataforma da prévia" },
+    ["discord", "fluxer", "stoat"].map(rede => el("button", {
+      type: "button", value: rede, "data-no-i18n": true,
+      onclick: () => { plataforma = rede; desenhar(); }
+    }, PLATFORM_LABEL[rede])));
   const formulario = el("form", { class: "stack" },
     el("div", { class: "two" }, campo("Destino", destino), campo("Formato", formato)),
     cabecalho, campo("Mensagem", descricao), final,
     el("div", { class: "member__actions" }, enviar, progresso));
-  mount(view, pageHead("Anúncios", "Envie uma mensagem aos canais ativos pelo webhook do Global."),
+  mount(view, pageHead("Anúncios", "O Global usa o webhook de cada canal quando disponível. Caso contrário, o bot envia o anúncio em um embed."),
     el("div", { class: "two anuncio-grid" },
       card("Novo anúncio", null, formulario),
-      card("Prévia", null, el("div", { class: "anuncio-previa" },
-        el("img", { src: "/assets/anuncio.png", alt: "", width: 44, height: 44 }),
-        el("div", {}, el("strong", { "data-no-i18n": true }, "Anúncio do Global"), previa)))));
-  function desenhar() {
+      card("Prévia", null, redes, previas.map(previa => previa.painel))));
+  function dadosAnuncio() {
     const embed = formato.value === "embed";
-    cabecalho.hidden = final.hidden = !embed;
-    previa.classList.toggle("anuncio-embed", embed);
-    previa.style.borderColor = cor.value;
-    mount(previa, embed && titulo.value.trim() && el("strong", {}, titulo.value.trim()),
-      el("div", {}, descricao.value.trim() || "…"),
-      embed && rodape.value.trim() && el("small", {}, rodape.value.trim()));
+    return {
+      destino: destino.value, formato: formato.value, descricao: descricao.value,
+      titulo: embed ? titulo.value : "", rodape: embed ? rodape.value : "", cor: embed ? cor.value : cor.defaultValue
+    };
+  }
+  function desenhar() {
+    const anuncio = dadosAnuncio();
+    cabecalho.hidden = final.hidden = anuncio.formato !== "embed";
+    for (const botao of redes.children) botao.setAttribute("aria-pressed", botao.value === plataforma);
+    for (const previa of previas) previa.atualizar(plataforma, anuncio);
   }
   function mostrar(envio) {
     enviar.disabled = !!envio && !envio.finalizado;
@@ -57,7 +105,7 @@ function pageAnuncios(view, token) {
       ambos: "Enviar este anúncio agora para o chat global e todas as pontes?"
     };
     if (!confirmDialog(perguntas[destino.value])) return;
-    const body = { destino: destino.value, formato: formato.value, titulo: titulo.value, descricao: descricao.value, rodape: rodape.value, cor: cor.value };
+    const body = dadosAnuncio();
     enviar.disabled = true;
     try {
       const data = await apiRequest(caminho, { method: "POST", body });
