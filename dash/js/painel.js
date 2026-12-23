@@ -215,6 +215,27 @@ function conteudoChat(m) {
   return texto || m.midias?.length ? partes : "Mensagem com mídia";
 }
 
+function verMensagem(m) {
+  const u = m.usuario;
+  const servidor = { ...m.servidor, plataforma: m.plataforma };
+  const fechar = acao("Fechar", () => janela.close());
+  const janela = el("dialog", { class: "ed-modal detalhes-chat", "aria-labelledby": "titulo-mensagem" },
+    el("div", { class: "stack" },
+      el("div", { class: "ed-linha" }, el("h3", { id: "titulo-mensagem" }, "Usuário e servidor"), fechar),
+      identidadePainel(u, m.plataforma),
+      el("small", { class: "muted" }, u.criado ? "Conta criada em " + formatDate(u.criado) : "Data de criação indisponível"),
+      identidadePainel(servidor, m.plataforma, true),
+      el("div", { class: "texto-chat", "data-no-i18n": true }, conteudoChat(m)),
+      el("small", { class: "muted" }, "Mensagem " + m.id + " · " + formatDate(m.em))));
+  janela.onclose = () => janela.remove();
+  janela.onclick = e => {
+    const r = janela.getBoundingClientRect();
+    if (e.target === janela && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) janela.close();
+  };
+  $("#view").append(janela);
+  janela.showModal();
+}
+
 async function acompanhar(lista, token) {
   if (!isCurrent(token) || !Session.user?.equipe) return;
   try {
@@ -224,7 +245,7 @@ async function acompanhar(lista, token) {
       mount(lista, mensagens.length ? mensagens.slice(0, 3).map(m => el("li", { class: "live" },
         avatar(m.usuario), el("div", { "data-no-i18n": true }, el("strong", {}, m.usuario.nome,
           el("em", {}, PLATFORM_LABEL[m.plataforma])), el("span", { "data-no-i18n": true }, conteudoChat(m))),
-        el("small", {}, new Date(m.em).toLocaleTimeString(document.documentElement.lang, { hour: "2-digit", minute: "2-digit" }))))
+        acao("Ver mensagem", () => verMensagem(m))))
         : el("li", { class: "muted" }, "Aguardando mensagens"));
     }
   } catch (e) {
@@ -309,15 +330,11 @@ function pageChat(view, token) {
   }
   function linha(m) {
     const u = m.usuario;
-    const s = m.servidor;
     return el("article", { class: "pcard mensagem" },
       el("div", { class: "pessoa" }, avatar(u), el("strong", {}, u.nome), badge(PLATFORM_LABEL[m.plataforma], "brand"), el("small", {}, formatDate(m.em))),
       el("p", { class: "corpo", "data-no-i18n": true }, conteudoChat(m)),
-      el("details", {}, el("summary", {}, "Usuário e servidor"),
-        el("p", {}, "@" + u.username + " · " + u.id),
-        el("p", {}, "Conta criada em " + (u.criado ? formatDate(u.criado) : "data indisponível")),
-        el("div", { class: "pessoa" }, avatar({ ...s, plataforma: m.plataforma }), s.nome + " · " + s.id), el("small", {}, "Mensagem " + m.id)),
-      el("div", { class: "acoes" }, acao("Editar cópias", () => moderar(m, "editar")),
+      el("div", { class: "acoes" }, acao("Ver mensagem", () => verMensagem(m)),
+        acao("Editar cópias", () => moderar(m, "editar")),
         acao("Excluir", () => moderar(m, "apagar"), "danger"), acao("Banir do Global", () => moderar(m, "banir"), "danger")));
   }
   function filtrar() {

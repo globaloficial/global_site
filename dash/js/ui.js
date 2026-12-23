@@ -91,3 +91,16 @@ function emptyState(iconName, title, text) {
 function confirmDialog(message) {
   return window.confirm(window.T ? window.T(message) : message);
 }
+
+function identidadePainel(conta, plataforma, servidor = false) {
+  const tipo = servidor ? "Servidor" : "Usuário";
+  const nome = conta.nome || conta.username || tipo;
+  const rede = PLATFORM_LABEL[plataforma];
+  const usuario = conta.username && "@" + conta.username.replace(/^@/, "");
+  return el("div", { class: "identidade" },
+    avatar({ ...conta, nome }),
+    el("div", {},
+      el("strong", { "data-no-i18n": true }, nome),
+      usuario && el("span", { "data-no-i18n": true }, usuario),
+      el("small", { class: "muted" }, [nome !== tipo && tipo, rede, conta.id].filter(Boolean).join(" · "))));
+}

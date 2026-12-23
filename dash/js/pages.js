@@ -349,15 +349,37 @@ async function pageTeamBlocks(view, token) {
 
   const table = el("div");
 
-  const draw = (lista) => {
+  const perfis = new Map();
+  const draw = lista => {
     if (!isCurrent(token)) return;
-
-    mount(table, card(null, null, lista.length
-      ? el("ul", { class: "pcard tl" }, ...lista.map((item) => el("li", { class: "log" },
-        badge(item.tipo === "servidor" ? "Servidor" : "Usuário", "brand"),
-        el("div", { class: "log__text" }, el("p", {}, el("strong", {}, item.id)), el("p", { class: "log__change" }, item.motivo || "Motivo não informado")),
-        el("button", { class: "btn btn--line btn--small", type: "button", onclick: () => unblock(item) }, "Desbloquear"))))
+    const fila = [];
+    const itens = lista.map(item => {
+      const servidor = item.tipo === "servidor";
+      const pessoa = perfis.get(item.id) || item;
+      const identidade = el("div", {}, identidadePainel(pessoa, pessoa.plataforma, servidor));
+      if (!servidor && !perfis.has(item.id)) fila.push({ id: item.id, identidade });
+      return el("li", {},
+        el("div", { class: "bloqueio-cab" }, identidade, acao("Desbloquear", () => unblock(item))),
+        el("p", { "data-no-i18n": true }, item.motivo || "Motivo não informado"));
+    });
+    mount(table, card(null, null, itens.length ? el("ul", { class: "bloqueios" }, itens)
       : emptyState("ri-checkbox-circle-line", "Tudo limpo por aqui", "Nenhum servidor ou pessoa está bloqueado.")));
+
+    async function carregar() {
+      while (fila.length && isCurrent(token)) {
+        const { id, identidade } = fila.shift();
+        if (!identidade.isConnected) return;
+        try {
+          const perfil = await apiRequest("/dash/equipe/bloqueios/usuario/" + encodeURIComponent(id));
+          if (perfil.id !== id || !identidade.isConnected || !isCurrent(token)) continue;
+          perfis.set(id, perfil);
+          mount(identidade, identidadePainel(perfil, perfil.plataforma));
+        } catch (erro) {
+          if (erro.status === 401 || erro.status === 403) return;
+        }
+      }
+    }
+    for (let i = 0; i < Math.min(3, itens.length); i++) carregar();
   };
 
   const unblock = async (item) => {
@@ -370,7 +392,7 @@ async function pageTeamBlocks(view, token) {
   };
 
   const kind = el("select", { class: "input input--short", "aria-label": "Tipo" }, el("option", { value: "servidor" }, "Servidor"), el("option", { value: "usuario" }, "Usuário"));
-  const id = el("input", { class: "input", type: "text", inputmode: "numeric", placeholder: "ID", "aria-label": "ID", required: true });
+  const id = el("input", { class: "input", type: "text", placeholder: "ID", "aria-label": "ID", required: true });
   const reason = el("input", { class: "input", type: "text", maxlength: "200", placeholder: "Motivo (opcional)", "aria-label": "Motivo" });
   const form = el("form", { class: "field field--wrap" }, kind, id, reason, el("button", { class: "btn btn--danger", type: "submit" }, icon("ri-forbid-2-line"), "Bloquear"));
 
