@@ -47,3 +47,7 @@
 .editor .ed-grid .upd-field{display:flex}
 .editor .ed-grid .row{display:flex;width:100%}
 .editor .ed-grid .inp{font:14px/1.5 "DM Sans",sans-serif}
+.ed-rede{width:1em;height:1em;vertical-align:middle;object-fit:contain}
+.ed-emojis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.ed-emojis .inp{width:100%;min-width:0}
+.badge-item{flex-wrap:wrap}

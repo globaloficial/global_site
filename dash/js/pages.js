@@ -35,7 +35,7 @@ const SERVER_SECTIONS = [
 ];
 
 const TEAM_SECTIONS = [
-  { id: "cores", label: "Cores dos servidores", icon: "ri-palette-line", admin: true },
+  { id: "cores", label: "Cores das mensagens", icon: "ri-palette-line", admin: true },
   { id: "anuncios", label: "Anúncios", icon: "ri-megaphone-line", admin: true },
   { id: "badges", label: "Gerenciar badges", icon: "ri-award-line" },
   { id: "chat", label: "Chat ao vivo", icon: "ri-live-line" },
@@ -258,9 +258,13 @@ function pageFilters(view) {
 function pageMessages(view, token) {
   const { config } = state.server;
   const modos = el("div", { class: "seg seg--s" });
-  const icone = ajuste("mostrarIcone", "Mostrar o ícone do servidor", "Permite o ícone no rodapé das embeds enviadas.");
-  const recebidas = ajuste("ocultarInfoRecebida", "Informações de outros servidores", "Mostra a origem e o perfil nas mensagens recebidas.", true);
+  const servidor = ajuste("ocultarServidor", "Mostrar o nome do servidor", "Se desativado, aparece Recurso indisponível.", true);
+  const recebidas = ajuste("ocultarInfoRecebida", "Informações de outros servidores", "Só pode ser desativado em webhooks.", true);
   function mostrar(modo) {
+    const controle = $(".sw", recebidas);
+    controle.disabled = modo !== "webhook";
+    if (controle.disabled) delete state.pending.ocultarInfoRecebida;
+    controle.checked = controle.disabled || !(state.pending.ocultarInfoRecebida ?? config.ocultarInfoRecebida);
     for (const btn of modos.children) btn.setAttribute("aria-selected", String(btn.value === modo));
   }
   for (const value of ["embed", "webhook"]) {
@@ -269,8 +273,8 @@ function pageMessages(view, token) {
   recebidas.onchange = () => $$(".ed-painel textarea", view).forEach(input => input.dispatchEvent(new Event("input")));
   mostrar(config.modoEnvio);
   mount(view, pageHead("Mensagens", "Defina como cada mensagem aparece no seu canal."),
-    el("div", { class: "grid2" }, card("Modo de envio", "Escolha o formato usado neste canal. Você pode editar os dois modelos abaixo.", modos, recebidas),
-      card("Informações enviadas", null, icone, ajuste("ocultarPerfil", "Mostrar o perfil", "Permite links para o perfil nas mensagens enviadas.", true))),
+    el("div", { class: "grid2" }, card("Modo de envio", "Escolha o formato usado neste canal. A personalização vale apenas para webhooks.", modos, recebidas),
+      card("Informações enviadas", null, servidor, ajuste("ocultarPerfil", "Mostrar o perfil", "Permite links para o perfil nas mensagens enviadas.", true))),
     editorPorDestino(token));
 }
 
