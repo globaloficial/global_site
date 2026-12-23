@@ -1,3 +1,4 @@
+@import url("/css/adicionar.css");
 .site-menu{position:relative;flex:none}
 .site-menu>button{width:40px;height:40px;border-radius:50%;display:grid;place-content:center;gap:5px;background:var(--bg2);color:var(--ink);transition:background .2s,color .2s}
 .site-menu>button span{width:16px;height:2px;border-radius:2px;background:currentColor;transition:transform .2s}
@@ -126,12 +127,6 @@ html[data-tema=escuro] .pcard3d.on{border-color:var(--line)}
 html[data-tema=escuro] :is(.ask__input,.ask-form__field input):focus{box-shadow:none;border-color:var(--line)}
 html[data-tema=escuro] .search input:focus{border-color:var(--line)}
 html[data-tema=escuro] :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-html[data-tema=escuro] .am-cmd{color:var(--ink)}
-html[data-tema=claro] .am{--muted:var(--mute);--soft:var(--accent);--line-2:var(--line);--brand:var(--accent)}
-html[data-tema=claro] .am-box{background:var(--card);color:var(--ink)}
-html[data-tema=claro] .am-box::before{opacity:.2}
-html[data-tema=claro] :is(.am-note,.am-list li){color:var(--mute)}
-html[data-tema=claro] :is(.am-chips span,.am-cmd,.am-choice:hover){background:var(--bg2);color:var(--ink)}
 @media(max-width:520px){
   .top .logo__txt{display:none}
   .top,.top .tools{gap:5px}

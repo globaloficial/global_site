@@ -2,6 +2,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/invite",
+      "destination": "/"
+    },
+    {
       "source": "/perfil/stoat/:id",
       "destination": "/perfil"
     },
