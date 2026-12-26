@@ -166,6 +166,53 @@ function formatDate(timestamp) {
   return dateFormat.format(new Date(timestamp));
 }
 
+function usuarioComTag(conta) {
+  const nome = String(conta.username || '')
+    .trim()
+    .replace(/^@/, '');
+  const tag = String(conta.discriminator ?? '')
+    .trim()
+    .replace(/^#/, '');
+  if (
+    !nome ||
+    !['fluxer', 'stoat'].includes(conta.plataforma) ||
+    !/^\d{1,4}$/.test(tag) ||
+    !Number(tag) ||
+    /#\d{4}$/.test(nome)
+  )
+    return nome;
+  return nome + '#' + tag.padStart(4, '0');
+}
+
+function iconeServidor(servidor, tamanho, adiar = false) {
+  const inicial = Array.from((servidor.nome || '').trim())[0]?.toUpperCase() || '?';
+  const caixa = el(
+    'span',
+    {
+      class: 'photo iconeServidor',
+      style: '--tamanho:' + tamanho + 'px',
+      'aria-hidden': 'true'
+    },
+    inicial
+  );
+  const src = avatarSource(servidor);
+  if (!src) return caixa;
+  const imagem = el('img', {
+    alt: '',
+    loading: adiar ? 'lazy' : 'eager',
+    decoding: 'async',
+    referrerpolicy: 'no-referrer'
+  });
+  imagem.onload = () => {
+    caixa.replaceChildren(imagem);
+    imagem.classList.add('pronta');
+  };
+  imagem.onerror = () => imagem.remove();
+  caixa.append(imagem);
+  imagem.src = src;
+  return caixa;
+}
+
 function avatarSource(item) {
   if (item.plataforma !== 'discord' || !item.icone) return item.icone || item.avatar || item.avatarUrl;
 
@@ -177,13 +224,14 @@ function avatarSource(item) {
 }
 
 function avatar(item, className = '') {
-  const label = (item.nome || '?').charAt(0).toUpperCase();
+  const label = Array.from(item.nome || '?')[0].toUpperCase();
   const wrapper = el('span', { class: `av ${className}`.trim() }, label);
   const source = avatarSource(item);
 
   if (source) {
     const image = el('img', { alt: '', referrerpolicy: 'no-referrer' });
 
+    image.decoding = 'async';
     image.addEventListener('load', () => mount(wrapper, image));
     image.src = source;
   }
@@ -251,11 +299,11 @@ function identidadePainel(conta, plataforma, servidor = false) {
   const tipo = servidor ? 'Servidor' : 'Usuário';
   const nome = conta.nome || conta.username || tipo;
   const rede = PLATFORM_LABEL[plataforma];
-  const usuario = conta.username && '@' + conta.username.replace(/^@/, '');
+  const usuario = conta.username && '@' + usuarioComTag({ ...conta, plataforma });
   return el(
     'div',
     { class: 'identidade' },
-    avatar({ ...conta, nome }),
+    avatar({ ...conta, nome, plataforma }),
     el(
       'div',
       {},

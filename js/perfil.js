@@ -60,7 +60,7 @@ async function abrirPerfil() {
     const foto = document.querySelector(".foto");
     foto.onerror = () => { foto.hidden = true; };
     foto.src = perfil.avatar;
-    document.title = perfil.nome + " · Global";
+    document.title = perfil.nome;
     document.querySelector("h1").textContent = perfil.nome;
     document.querySelector("#usuario").textContent = perfil.tag;
     mostrarEstatisticas(perfil);

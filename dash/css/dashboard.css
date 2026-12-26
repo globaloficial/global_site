@@ -2808,7 +2808,7 @@ button:active {
   font-size: 12px;
 }
 .picker > .photo,
-.choose img {
+.choose .photo {
   border-radius: 11px;
 }
 .navitem,
@@ -3645,8 +3645,8 @@ body.night .btn--fill {
 .servidorItem .connected:before {
   background: var(--green);
 }
-.servidorItem img,
-.serverTitle img {
+.servidorItem .photo,
+.serverTitle .photo {
   border-radius: 30%;
 }
 .servidorItem i {
@@ -3974,7 +3974,7 @@ details[open] > *:not(summary) {
   .serverTitle {
     gap: 10px;
   }
-  .serverTitle img {
+  .app .serverTitle .photo {
     width: 42px;
     height: 42px;
   }
@@ -4796,7 +4796,7 @@ body.app
 .app .picker .photo,
 .app .servidorItem .photo,
 .nomeParticipante img,
-.serverTitle img {
+.serverTitle .photo {
   flex: none;
 }
 .app .picker small {
@@ -5905,4 +5905,31 @@ body:not(.logado) :is(#topo, #lateral, main, #fundo) {
 }
 .gmLabel select[multiple] {
   height: 9rem;
+}
+
+.app .iconeServidor {
+  width: var(--tamanho);
+  height: var(--tamanho);
+  display: inline-grid;
+  position: relative;
+  overflow: hidden;
+  place-items: center;
+  flex: none;
+  font-weight: 700;
+  background: var(--bg2);
+  color: var(--ink);
+}
+.iconeServidor img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.iconeServidor img.pronta {
+  opacity: 1;
+}
+.app .contaAtual small {
+  display: block;
 }

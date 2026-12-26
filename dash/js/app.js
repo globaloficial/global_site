@@ -95,7 +95,7 @@ function escolherServidor() {
     mount(lista, ...serverGroups(items, (s) => itemServidor(s, true)));
     if (!items.length) lista.textContent = 'Nenhum servidor encontrado.';
   }
-  campo.oninput = draw;
+  campo.oninput = aoPesquisar(draw);
   draw();
   modal(
     'Trocar servidor',
@@ -138,7 +138,7 @@ function shell() {
       'Guia'
     ),
     theme,
-    btn('who', 'Minha conta', menuConta, pic(user.avatar, 33), user.nome)
+    inicio && btn('who', 'Minha conta', menuConta, pic(user.avatar, 33))
   );
   caminhoPainel();
   if (inicio) {
@@ -152,7 +152,7 @@ function shell() {
       'picker',
       'Trocar servidor',
       escolherServidor,
-      pic(s.icone, 38),
+      iconeServidor(s, 38),
       el(
         'span',
         {},
@@ -190,7 +190,11 @@ function shell() {
       'span',
       {},
       el('strong', {}, user.nome),
-      el('small', {}, '@' + user.username, ' · ', PLATFORM_LABEL[user.plataforma])
+      el(
+        'small',
+        { title: usuarioComTag(user) },
+        [user.username && '@' + usuarioComTag(user), PLATFORM_LABEL[user.plataforma]].filter(Boolean).join(' · ')
+      )
     ),
     acaoCurta('Menu')
   );
@@ -227,18 +231,23 @@ async function renderRoute(movimento = '') {
       !groups[1].slice(1).some((x) => x[0] === page)
     )
       page = 'lista';
-    if (page === 'lista' || !salas.length) {
+    if (page === 'lista') {
       const r = await apiRequest('/dash/servidores');
       if (!isCurrent(t)) return;
       salas = r.servidores.map((servidor) => ({ servidor }));
     }
     if (servidor && salas[indice]) {
       const s = salas[indice].servidor;
-      const dados = await apiRequest('/dash/servidores/' + s.plataforma + '/' + s.id);
-      if (!isCurrent(t)) return;
-      state.server = dados;
+      const atual = state.server?.servidor;
+      if (s.id !== atual?.id || s.plataforma !== atual?.plataforma || Date.now() >= state.expira) {
+        const dados = await apiRequest('/dash/servidores/' + s.plataforma + '/' + s.id);
+        if (!isCurrent(t)) return;
+        state.server = dados;
+        state.expira = Date.now() + 10000;
+      }
     } else if (servidor) page = 'lista';
     if (page === 'lista') state.server = null;
+    document.title = page === 'posts' ? 'Atualizações' : 'Dashboard';
     view.dataset.section = page;
     shell();
     window.scrollTo(0, 0);
@@ -327,7 +336,7 @@ async function overview(view, t) {
     'between hero',
     flex(
       'serverTitle',
-      pic(s.servidor.icone, 52),
+      iconeServidor(s.servidor, 52),
       el(
         'div',
         {},
@@ -510,7 +519,6 @@ function menuConta(event) {
     item('Conta', 'settings-3-fill', () => go('conta')),
     item('Perfil', 'user-3-line', () => go('perfil')),
     item('Configurações', 'settings-3-fill', preferencias),
-    ...groups[1].slice(1).map(([id, n, ic]) => item(n, ic, () => go(id))),
     item('Sair', 'logout', sair)
   );
   const rect = origem.getBoundingClientRect();
@@ -549,7 +557,7 @@ function meusServidores() {
         emptyState('search-line', 'Nenhum servidor encontrado', 'Confira o nome ou procure pela plataforma.')
       );
   }
-  busca.oninput = desenhar;
+  busca.oninput = aoPesquisar(desenhar);
   desenhar();
   mount(
     view,

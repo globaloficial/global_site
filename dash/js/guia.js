@@ -57,21 +57,25 @@ function acaoCurta(texto) {
   return el('span', { class: 'acaoCurta', 'aria-hidden': 'true' }, texto);
 }
 function itemServidor(s, seletor = false) {
-  let i = salas.findIndex((a) => a.servidor.id === s.id && a.servidor.plataforma === s.plataforma);
-  if (i < 0) i = salas.push({ servidor: s }) - 1;
+  const corresponde = (a) => a?.servidor.id === s.id && a.servidor.plataforma === s.plataforma;
+  function abrir() {
+    let i = salas.findIndex(corresponde);
+    if (i < 0) i = salas.push({ servidor: s }) - 1;
+    go('home', i);
+  }
   const status = s.bloqueado ? 'Bloqueado' : s.pausado ? 'Pausado' : s.conectado ? 'Conectado' : 'Conectar';
   return btn(
     'servidorItem' + (seletor ? ' choose' : ''),
     s.nome,
-    () => go('home', i),
-    pic(s.icone, 42),
+    abrir,
+    iconeServidor(s, 42, true),
     el(
       'div',
       {},
       el('strong', {}, s.nome),
       el('small', { class: status === 'Conectado' ? 'connected' : '' }, status)
     ),
-    acaoCurta(seletor && i === indice ? 'Atual' : 'Abrir')
+    acaoCurta(seletor && corresponde(salas[indice]) ? 'Atual' : 'Abrir')
   );
 }
 function listaParticipantes(ponte, run, base) {
@@ -82,7 +86,15 @@ function listaParticipantes(ponte, run, base) {
       const linha = participantRow(ponte, x, run, base);
       const info = linha.querySelector('.member__info');
       const nome = info.querySelector('strong');
-      const topo = flex('nomeParticipante', pic(s?.servidor.icone, 36), nome);
+      const topo = flex(
+        'nomeParticipante',
+        iconeServidor(
+          s?.servidor || { nome: x.nomeServidor, id: x.guildId, plataforma: x.plataforma, icone: x.icone },
+          36,
+          true
+        ),
+        nome
+      );
       info.prepend(topo);
       info.querySelector('.member__meta')?.firstElementChild?.remove();
       return el('ul', { class: 'members' }, linha);
@@ -347,7 +359,7 @@ function passosDaTela(automatico) {
           'Abra os dados de atividade para consultar o histórico e as estatísticas disponíveis.'
         );
       passo(
-        document.querySelector('#topo .who'),
+        document.querySelector('#lateral .contaAtual'),
         'Seu perfil',
         'Toque na foto para acessar Conta e Perfil. Em Configurações, você pode ocultar a barra de navegação.'
       );

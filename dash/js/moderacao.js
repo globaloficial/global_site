@@ -96,6 +96,7 @@ const moderacao = (() => {
           if (d.falha) return;
           const r = await apiRequest(d.url, { method: 'PATCH', body: { ...body, versao: d.versao } });
           d.versao = r.versao;
+          state.expira = 0;
           toast('Alterações salvas');
         })
         .catch((e) => {

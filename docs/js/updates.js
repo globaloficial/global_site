@@ -217,7 +217,7 @@
       var item = result[0];
       var data = result[1];
 
-      document.title = item.titulo + ' · Atualizações · Global';
+      document.title = item.titulo;
       var description = document.querySelector('meta[name="description"]');
       if (description) description.setAttribute('content', item.descricao);
 

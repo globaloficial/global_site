@@ -1,4 +1,4 @@
-const state = { server: null, token: 0, pending: {} };
+const state = { server: null, token: 0, pending: {}, expira: 0 };
 
 const FIELD_LABELS = {
   canalId: 'Canal da conexão',
@@ -85,6 +85,7 @@ async function saveServer(body) {
     const dados = await apiRequest('/dash/servidores/' + plataforma + '/' + id, { method: 'PATCH', body });
     if (!isCurrent(token)) return;
     state.server = dados;
+    state.expira = Date.now() + 10000;
     state.pending = {};
     barra();
     toast('Alterações salvas');
@@ -113,6 +114,14 @@ function formatValue(campo, valor) {
   }
   if (campo === 'modoEnvio') return nomeModo(valor);
   return String(valor);
+}
+
+function aoPesquisar(atualizar) {
+  let quadro;
+  return () => {
+    cancelAnimationFrame(quadro);
+    quadro = requestAnimationFrame(atualizar);
+  };
 }
 
 function serverGroups(items, renderItem) {
@@ -182,7 +191,7 @@ async function pageServers(view, token, team) {
     );
   };
 
-  search.addEventListener('input', draw);
+  search.addEventListener('input', aoPesquisar(draw));
   draw();
   mount(
     view,

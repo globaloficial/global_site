@@ -70,7 +70,16 @@ async function pagePerfil(view, token) {
         'div',
         { class: 'pessoa' },
         avatar(pessoa),
-        el('div', {}, el('strong', {}, pessoa.nome), el('p', { class: 'muted' }, nome + ' · ' + pessoa.id))
+        el(
+          'div',
+          {},
+          el('strong', {}, pessoa.nome),
+          el(
+            'p',
+            { class: 'muted' },
+            [nome, pessoa.username && '@' + usuarioComTag(pessoa), pessoa.id].filter(Boolean).join(' · ')
+          )
+        )
       );
     if (page === 'conta')
       view.append(
@@ -301,6 +310,7 @@ function ordenarBadges(panel, grupos, obter, destaque, salvar, perfil) {
     const imagem = await renderPerfil({
       ...perfil.resumos?.[rede],
       ...pessoa,
+      username: usuarioComTag(pessoa),
       displayName: pessoa.nome,
       ordem: grupos.flat(),
       badges: grupos.flat(),
@@ -312,8 +322,7 @@ function ordenarBadges(panel, grupos, obter, destaque, salvar, perfil) {
     imagem.setAttribute(
       'aria-label',
       pessoa.nome +
-        ' @' +
-        pessoa.username +
+        (pessoa.username ? ' @' + usuarioComTag(pessoa) : '') +
         ' · ' +
         PLATFORM_LABEL[rede] +
         ' · ' +

@@ -258,7 +258,7 @@ function previaMensagem(origem = 'fluxer', destino = 'discord') {
     const autor = usuario.nome || usuario.username;
     const dados = {
       nickname: autor,
-      username: usuario.username || autor.toLowerCase().replace(/\s/g, ''),
+      username: usuarioComTag(usuario) || autor,
       role: opcoes.cargo,
       badge: 'Staff',
       plataform: rede === destino ? '' : PLATFORM_LABEL[rede],
