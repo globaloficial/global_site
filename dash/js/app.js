@@ -23,7 +23,7 @@ const pages = {
   posts: pageUpdates
 };
 SERVER_SECTIONS.find((x) => x.id === 'logs').label = 'Registro de auditoria';
-SERVER_SECTIONS.push({ id: 'registros', label: 'Logs do chat', icon: 'ri-shield-line' });
+SERVER_SECTIONS.push({ id: 'registros', label: 'Logs do chat', icon: 'registro-chat' });
 let groups;
 function menus(u) {
   const equipe = TEAM_SECTIONS.filter((x) => u.equipe && (!x.admin || u.administrador));
@@ -138,7 +138,7 @@ function shell() {
       'Guia'
     ),
     theme,
-    inicio && btn('who', 'Minha conta', menuConta, pic(user.avatar, 33))
+    btn('who', 'Minha conta', menuConta, pic(user.avatar, 33))
   );
   caminhoPainel();
   if (inicio) {
@@ -219,7 +219,42 @@ function lerRota() {
   caminhoExtra = [];
   renderRoute();
 }
+let carregamento;
+function iniciarTransicao() {
+  const veil = $('#veil');
+  const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const atual = {};
+  carregamento?.cancelar();
+  carregamento = atual;
+  view.setAttribute('aria-busy', 'true');
+  const inicio = setTimeout(() => {
+    veil.className = 'leaving';
+    requestAnimationFrame(() => {
+      if (carregamento === atual) veil.classList.add('in');
+    });
+  }, 180);
+  let saida;
+  atual.cancelar = () => {
+    clearTimeout(inicio);
+    clearTimeout(saida);
+  };
+  return () => {
+    if (carregamento !== atual) return;
+    view.removeAttribute('aria-busy');
+    clearTimeout(inicio);
+    if (veil.classList.contains('gone')) return;
+    veil.classList.add('out');
+    saida = setTimeout(
+      () => {
+        veil.className = 'gone';
+      },
+      reduzir ? 0 : 480
+    );
+  };
+}
+
 async function renderRoute(movimento = '') {
+  const terminar = iniciarTransicao();
   transicao?.cancel();
   const t = ++state.token;
   try {
@@ -278,6 +313,8 @@ async function renderRoute(movimento = '') {
           acao('Meus servidores', () => go('lista'))
         )
       );
+  } finally {
+    terminar();
   }
 }
 function showLogin() {
@@ -290,30 +327,35 @@ function showLogin() {
   pop.close();
 }
 async function iniciarPainel() {
-  const u = await Session.load();
-  if (!u) return showLogin();
-  menus(u);
-  prepararGuia();
-  chaveBarra = 'global.barra.' + u.id;
+  const terminar = iniciarTransicao();
   try {
-    exibirBarra(localStorage.getItem(chaveBarra) !== 'oculta');
-  } catch {}
-  document.body.classList.add('logado');
-  if (location.hash.startsWith('#/s/')) {
+    const u = await Session.load();
+    if (!u) return showLogin();
+    menus(u);
+    prepararGuia();
+    chaveBarra = 'global.barra.' + u.id;
     try {
-      salas = (await apiRequest('/dash/servidores')).servidores.map((servidor) => ({ servidor }));
-    } catch (e) {
-      toast(e.message, 'error');
+      exibirBarra(localStorage.getItem(chaveBarra) !== 'oculta');
+    } catch {}
+    document.body.classList.add('logado');
+    if (location.hash.startsWith('#/s/')) {
+      try {
+        salas = (await apiRequest('/dash/servidores')).servidores.map((servidor) => ({ servidor }));
+      } catch (e) {
+        toast(e.message, 'error');
+      }
     }
+    window.addEventListener('popstate', () => {
+      if (Session.user) {
+        state.pending = {};
+        barra();
+        lerRota();
+      }
+    });
+    lerRota();
+  } finally {
+    terminar();
   }
-  window.addEventListener('popstate', () => {
-    if (Session.user) {
-      state.pending = {};
-      barra();
-      lerRota();
-    }
-  });
-  lerRota();
 }
 document.addEventListener('DOMContentLoaded', iniciarPainel);
 $('#undo').onclick = () => {
@@ -322,6 +364,66 @@ $('#undo').onclick = () => {
   renderRoute();
 };
 $('#saveb').onclick = () => saveServer(state.pending);
+function atividade(s) {
+  const dias = s.semana.map((x) =>
+    new Date(x.dia)
+      .toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'America/Sao_Paulo' })
+      .replace('.', '')
+  );
+  const valores = s.semana.map((x) => Number(x.mensagens) || 0);
+  const maximo = Math.max(1, ...valores);
+  const fmt = (n) => n.toLocaleString('pt-BR');
+  const numero = el('strong', { class: 'big' }, fmt(valores.reduce((a, b) => a + b)));
+  const titulo = el('span', {}, 'mensagens');
+  const topo = flex(
+    'between',
+    el('h3', {}, 'Atividade do servidor'),
+    flex('week', icon('calendar'), 'Últimos 7 dias')
+  );
+  const linha = flex('sum', numero, titulo);
+  const area = flex('chart');
+  const pts = valores.map((v, i) => [i * 100, 138 - (122 * v) / maximo]);
+  let path = 'M0 ' + pts[0][1];
+  for (let i = 1; i < 7; i++) {
+    const [x, y] = pts[i];
+    path += ' C' + (x - 57) + ' ' + pts[i - 1][1] + ' ' + (x - 43) + ' ' + y + ' ' + x + ' ' + y;
+  }
+  area.innerHTML =
+    '<svg viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ink" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0330ef" stop-opacity=".25"/><stop offset="1" stop-color="#0330ef" stop-opacity=".015"/></linearGradient></defs><path d="' +
+    path +
+    ' L600 140H0Z" fill="url(#ink)"/><path d="' +
+    path +
+    '" fill="none" stroke="var(--blue)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>';
+  let foco = -1;
+  function mostrar(i) {
+    numero.textContent = fmt(i < 0 ? valores.reduce((a, b) => a + b) : valores[i]);
+    titulo.textContent = i < 0 ? 'mensagens' : 'mensagens · ' + dias[i];
+    area.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === i));
+  }
+  pts.forEach(([x, y], i) => {
+    const dot = btn(
+      'dot',
+      dias[i] + ' · ' + fmt(valores[i]),
+      () => mostrar((foco = foco === i ? -1 : i)),
+      el('span', {}, dias[i])
+    );
+    dot.onfocus = () => mostrar(i);
+    dot.onblur = () => mostrar(foco);
+    dot.style.left = x / 6 + '%';
+    dot.style.setProperty('--y', y / 1.4 + '%');
+    dot.onmouseenter = () => mostrar(i);
+    dot.onmouseleave = () => mostrar(foco);
+    area.append(dot);
+  });
+  return flex(
+    'box activity',
+    topo,
+    linha,
+    area,
+    el('small', { class: 'muted totalServidor' }, 'Total de mensagens · ' + fmt(s.total))
+  );
+}
+
 async function overview(view, t) {
   const s = state.server,
     c = s.config,
@@ -404,16 +506,16 @@ async function overview(view, t) {
     { class: 'extra' },
     el('summary', {}, 'Atividade e histórico'),
     metrics,
-    m?.semana &&
+    m?.semana?.length === 7 ? atividade(m) : flex('muted', 'Estatísticas indisponíveis no momento.'),
+    flex(
+      'box historico',
       flex(
-        'box',
-        el('h3', {}, 'Últimos 7 dias'),
-        ...m.semana.map((x) =>
-          flex('between', new Date(x.dia).toLocaleDateString('pt-BR'), x.mensagens.toLocaleString('pt-BR'))
-        ),
-        el('strong', {}, 'Total de mensagens · ' + m.total.toLocaleString('pt-BR'))
+        'between',
+        el('h3', {}, 'Últimas alterações'),
+        acao('Ver todas', () => go('logs'))
       ),
-    historic
+      historic
+    )
   );
   const nomes = ['Chat global', 'Pontes', 'Filtros', 'Mensagens', 'Logs do chat'];
   const dicas = [
@@ -516,7 +618,7 @@ function menuConta(event) {
   mount(
     contaPop,
     flex('subhead', 'Conta'),
-    item('Conta', 'settings-3-fill', () => go('conta')),
+    item('Conta', 'conta-vinculada', () => go('conta')),
     item('Perfil', 'user-3-line', () => go('perfil')),
     item('Configurações', 'settings-3-fill', preferencias),
     item('Sair', 'logout', sair)
@@ -541,11 +643,113 @@ function menuConta(event) {
   if (!event.detail) contaPop.querySelector('button').focus();
 }
 window.addEventListener('resize', fecharConta);
+function conviteServidor(s) {
+  const discord = s.plataforma === 'discord';
+  const url = new URL(
+    discord
+      ? 'https://discord.com/oauth2/authorize?client_id=1570965038087413971&permissions=2252764571102209&integration_type=0&scope=applications.commands+bot'
+      : 'https://fluxer.com/oauth2/authorize?client_id=1562253521942745089&scope=bot&permissions=4503600164629568'
+  );
+  url.searchParams.set('guild_id', s.id);
+  return el(
+    'a',
+    { class: 'servidorItem convite', href: url.href, target: '_blank', rel: 'noopener noreferrer' },
+    iconeServidor(s, 42, true),
+    el('div', {}, el('strong', {}, s.nome)),
+    acaoCurta('Adicionar')
+  );
+}
+
+function servidoresAusentes(busca) {
+  const area = flex('listaSalas semBot');
+  area.id = 'semGlobal';
+  area.hidden = true;
+  let redes;
+  const consultar = async (rede) => {
+    try {
+      const inicio = await apiRequest('/dash/convites/' + rede, { method: 'POST', body: {} });
+      location.assign(inicio.url);
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  };
+  function desenhar() {
+    if (!redes || area.hidden) return;
+    const termo = busca.value.trim().toLowerCase();
+    const itens = Object.values(redes)
+      .flat()
+      .filter((s) => s && (s.nome + ' ' + s.plataforma).toLowerCase().includes(termo));
+    const opcoes = Object.entries(redes).map(([rede, lista]) =>
+      acao((lista ? 'Atualizar ' : 'Consultar ') + PLATFORM_LABEL[rede], () => consultar(rede))
+    );
+    const consultado = Object.values(redes).some(Array.isArray);
+    mount(
+      area,
+      !opcoes.length && flex('muted', 'No Stoat, escolha o servidor ao adicionar o Global.'),
+      opcoes.length > 0 &&
+        el('p', { class: 'muted' }, 'Autorize a consulta para ver onde você pode adicionar o Global.'),
+      ...serverGroups(itens, conviteServidor),
+      consultado &&
+        !itens.length &&
+        flex(
+          'muted',
+          termo ? 'Nenhum servidor corresponde à busca.' : 'Nenhum servidor disponível nas contas consultadas.'
+        ),
+      flex('acoes', ...opcoes, el('a', { class: 'btn btn--line', href: '/invite' }, 'Adicionar o Global'))
+    );
+  }
+  const pergunta = 'Servidores sem o Global';
+  const abrir = btn(
+    'procurarMais',
+    pergunta,
+    async () => {
+      area.hidden = !area.hidden;
+      abrir.setAttribute('aria-expanded', String(!area.hidden));
+      abrir.lastElementChild.textContent = area.hidden ? 'Ver' : 'Ocultar';
+      if (area.hidden) return;
+      mount(area, flex('muted', 'Consultando contas…'));
+      try {
+        redes = (await apiRequest('/dash/convites')).redes;
+        desenhar();
+      } catch {
+        mount(
+          area,
+          flex('muted', 'Não foi possível consultar suas contas agora.'),
+          el('a', { class: 'btn btn--line', href: '/invite' }, 'Adicionar o Global')
+        );
+      }
+    },
+    pergunta,
+    acaoCurta('Ver')
+  );
+  abrir.setAttribute('aria-controls', area.id);
+  abrir.setAttribute('aria-expanded', 'false');
+  if (location.hash.startsWith('#/convites')) {
+    const erro = location.hash.endsWith('/erro');
+    history.replaceState(null, '', '#/lista');
+    queueMicrotask(() => {
+      abrir.click();
+      abrir.scrollIntoView({ block: 'start' });
+      if (erro) toast('Consulta não concluída. Confira se usou a mesma conta vinculada.', 'error');
+    });
+  }
+  return { abrir, area, desenhar };
+}
+
 function meusServidores() {
   const busca = el('input', { type: 'search', placeholder: 'Buscar servidor', 'aria-label': 'Buscar servidor' });
   const campo = flex('searchbar', icon('search-line'), busca);
   const grid = flex('listaSalas');
-  const topo = flex('between listTitle', el('h1', {}, 'Meus servidores'));
+  const ausentes = servidoresAusentes(busca);
+  const topo = flex(
+    'listTitle',
+    el('h1', {}, 'Meus servidores'),
+    el(
+      'p',
+      { class: 'intro' },
+      'Escolha um servidor para configurar o chat global ou criar uma ponte entre canais.'
+    )
+  );
   function desenhar() {
     const termo = busca.value.trim().toLowerCase();
     const combina = (s) => (s.nome + ' ' + s.plataforma).toLowerCase().includes(termo);
@@ -557,15 +761,19 @@ function meusServidores() {
         emptyState('search-line', 'Nenhum servidor encontrado', 'Confira o nome ou procure pela plataforma.')
       );
   }
-  busca.oninput = aoPesquisar(desenhar);
+  busca.oninput = aoPesquisar(() => {
+    desenhar();
+    ausentes.desenhar();
+  });
   desenhar();
   mount(
     view,
     topo,
-    flex('intro', 'Escolha um servidor para configurar o chat global ou criar uma ponte entre canais.'),
+
     campo,
     grid,
-    el('a', { class: 'btn btn--line', href: '/invite' }, 'Adicionar o Global')
+    ausentes.abrir,
+    ausentes.area
   );
 }
 function recolher(node, title) {

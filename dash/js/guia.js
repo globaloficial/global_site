@@ -219,12 +219,12 @@ function passosDaTela(automatico) {
       passo(
         '.procurarMais',
         'Faltou algum servidor?',
-        'Abra a lista no fim da página para ver onde você pode adicionar o Global.'
+        'Abra a lista e autorize a consulta no Discord ou Fluxer. No Stoat, use Adicionar o Global.'
       );
       passo(
-        '.adicionarBot',
+        '.servidorItem.convite',
         'Adicione o Global',
-        'Confira a plataforma e autorize a entrada. O painel desse servidor abre em seguida.'
+        'Confira o servidor na plataforma e autorize a entrada. Depois, volte e atualize a lista.'
       );
     }
   }
@@ -359,7 +359,7 @@ function passosDaTela(automatico) {
           'Abra os dados de atividade para consultar o histórico e as estatísticas disponíveis.'
         );
       passo(
-        document.querySelector('#lateral .contaAtual'),
+        document.querySelector('#topo .who'),
         'Seu perfil',
         'Toque na foto para acessar Conta e Perfil. Em Configurações, você pode ocultar a barra de navegação.'
       );

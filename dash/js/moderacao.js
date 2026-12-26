@@ -632,11 +632,14 @@ const moderacao = (() => {
         categorias(d, permitido),
         teste,
         flex(
-          'cabecalhoFiltro',
-          titulo('Regras personalizadas'),
+          'cabecalhoFiltro regrasPersonalizadas',
+          flex(
+            'textoRegras',
+            titulo('Regras personalizadas'),
+            !d.regras.length && nota('Crie uma regra para bloquear palavras, frases ou links específicos.')
+          ),
           op('Nova regra', () => formulario())
         ),
-        !d.regras.length && nota('Crie uma regra para bloquear palavras, frases ou links específicos.'),
         ...d.regras.map((r) =>
           flex(
             'gmBox',

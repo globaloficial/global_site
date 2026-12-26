@@ -32,23 +32,23 @@
     />
 
     <link rel="stylesheet" href="/css/stoat.css" />
-    <link rel="stylesheet" href="/dash/css/dashboard.css?v=18" />
+    <link rel="stylesheet" href="/dash/css/dashboard.css?v=19" />
     <script defer src="/js/plataformas.js"></script>
     <script defer src="/js/stoat.js"></script>
-    <script defer src="/dash/js/api.js?v=18"></script>
-    <script defer src="/dash/js/componentes.js?v=18"></script>
-    <script defer src="/dash/js/pages.js?v=18"></script>
-    <script defer src="/dash/js/publicacoes.js?v=18"></script>
-    <script defer src="/dash/js/linguagem.js?v=18"></script>
-    <script defer src="/dash/js/painel.js?v=18"></script>
-    <script defer src="/dash/js/chat.js?v=18"></script>
-    <script defer src="/dash/js/badges.js?v=18"></script>
-    <script defer src="/dash/js/editores.js?v=18"></script>
-    <script defer src="/dash/js/perfil.js?v=18"></script>
-    <script defer src="/dash/js/moderacao.js?v=18"></script>
-    <script defer src="/dash/js/guia.js?v=18"></script>
-    <script defer src="/dash/js/calls.js?v=18"></script>
-    <script defer src="/dash/js/app.js?v=18"></script>
+    <script defer src="/dash/js/api.js?v=19"></script>
+    <script defer src="/dash/js/componentes.js?v=19"></script>
+    <script defer src="/dash/js/pages.js?v=19"></script>
+    <script defer src="/dash/js/publicacoes.js?v=19"></script>
+    <script defer src="/dash/js/linguagem.js?v=19"></script>
+    <script defer src="/dash/js/painel.js?v=19"></script>
+    <script defer src="/dash/js/chat.js?v=19"></script>
+    <script defer src="/dash/js/badges.js?v=19"></script>
+    <script defer src="/dash/js/editores.js?v=19"></script>
+    <script defer src="/dash/js/perfil.js?v=19"></script>
+    <script defer src="/dash/js/moderacao.js?v=19"></script>
+    <script defer src="/dash/js/guia.js?v=19"></script>
+    <script defer src="/dash/js/calls.js?v=19"></script>
+    <script defer src="/dash/js/app.js?v=19"></script>
   </head>
   <body class="app">
     <section id="login" hidden>
@@ -76,10 +76,53 @@
         <p id="login-error"></p>
       </div>
     </section>
+    <div id="veil" class="gone" aria-hidden="true">
+      <img src="/assets/icons/earth.png" alt="" width="88" height="88" />
+      <p>
+        <span data-no-i18n>Global</span>, <span>um projeto brasileiro</span>, <span>por</span>
+        <span data-no-i18n>xMqR</span>.
+      </p>
+    </div>
     <header id="topo"></header>
     <div id="fundo" hidden></div>
     <aside id="lateral"></aside>
     <main id="view" class="dmain dpane"></main>
+    <footer class="foot">
+      <div class="wrap foot__grid">
+        <div class="foot__brand">
+          <p class="foot__mark"><img src="/assets/icons/earth.png" alt="" width="52" height="52" />Global</p>
+          <p>Um chat global entre servidores, com pontes, painel e moderação. Grátis e de código aberto.</p>
+        </div>
+        <nav class="foot__col" aria-label="Produto">
+          <h5>01 / Produto</h5>
+          <a href="/">Início</a><a href="/comandos">Comandos</a><a href="/estatisticas">Estatísticas</a
+          ><a href="/parceiros">Parceiros</a><a href="/atualizacoes">Atualizações</a>
+        </nav>
+        <nav class="foot__col" aria-label="Referência">
+          <h5>02 / Referência</h5>
+          <a href="/docs">Docs</a><a href="/suporte">Suporte</a><a href="/dashboard">Painel</a>
+        </nav>
+        <nav class="foot__col" aria-label="Comunidade">
+          <h5>03 / Comunidade</h5>
+          <a href="https://fluxer.gg/hDYAW1OU">Servidor de Suporte</a
+          ><a href="https://github.com/globaloficial/global">GitHub</a
+          ><a href="https://fluxerlist.com/bots/global">FluxerList</a>
+        </nav>
+        <nav class="foot__col" aria-label="Legal">
+          <h5>04 / Legal</h5>
+          <a href="/privacidade">Privacidade</a>
+        </nav>
+      </div>
+      <div class="foot__word" aria-hidden="true" data-no-i18n>Global</div>
+      <div class="foot__bottom">
+        <p>
+          <span>Criado por</span>
+          <a href="https://github.com/xMqRs" target="_blank" rel="noopener noreferrer">xMqR</a> ·
+          <span>Um projeto brasileiro</span>
+        </p>
+        <p><span>Todos os direitos reservados</span></p>
+      </div>
+    </footer>
     <div class="savebar" id="save" hidden>
       <span>Alterações pendentes</span><button id="undo">Descartar</button
       ><button id="saveb" class="btn btn--sm">Salvar</button>
