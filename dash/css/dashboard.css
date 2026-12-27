@@ -5930,8 +5930,22 @@ body:not(.logado) :is(#topo, #lateral, main, #fundo) {
 .iconeServidor img.pronta {
   opacity: 1;
 }
+.app .contaAtual strong,
 .app .contaAtual small {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.app .contaAtual bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app .contaAtual strong img {
+  flex: none;
+  margin-left: 5px;
+  object-fit: contain;
 }
 .foot {
   background: var(--bg);

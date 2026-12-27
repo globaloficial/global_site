@@ -183,20 +183,37 @@ function shell() {
     () => go('lista'),
     'Voltar para meus servidores'
   );
+  const plataforma = PLATFORM_LABEL[user.plataforma];
+  const usuario = usuarioComTag(user);
+  const tag = usuario.match(/#\d{4}$/)?.[0] || '';
   const contaAtual = btn(
     'picker contaAtual',
-    'Opções da conta',
+    ['Opções da conta', user.nome, plataforma, usuario].filter(Boolean).join(', '),
     menuConta,
     pic(user.avatar, 36),
     el(
       'span',
       {},
-      el('strong', {}, user.nome),
       el(
-        'small',
-        { title: usuarioComTag(user) },
-        [user.username && '@' + usuarioComTag(user), PLATFORM_LABEL[user.plataforma]].filter(Boolean).join(' · ')
-      )
+        'strong',
+        { title: user.nome },
+        el('bdi', {}, user.nome),
+        plataforma &&
+          el('img', {
+            src: assets[user.plataforma],
+            width: 15,
+            height: 15,
+            alt: plataforma,
+            title: plataforma
+          })
+      ),
+      usuario &&
+        el(
+          'small',
+          { title: '@' + usuario },
+          el('bdi', {}, '@' + usuario.slice(0, usuario.length - tag.length)),
+          tag
+        )
     ),
     acaoCurta('Menu')
   );
