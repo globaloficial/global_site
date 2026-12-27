@@ -210,17 +210,28 @@ function iconeServidor(servidor, tamanho, adiar = false) {
     referrerpolicy: 'no-referrer'
   });
   imagem.onload = () => {
-    caixa.replaceChildren(imagem);
+    if (caixa.firstChild !== imagem) caixa.firstChild?.remove();
     imagem.classList.add('pronta');
   };
-  imagem.onerror = () => imagem.remove();
+  imagem.onerror = () => {
+    if (servidor.icone && imagem.getAttribute('src') !== servidor.icone) {
+      imagem.src = servidor.icone;
+      return;
+    }
+    imagem.remove();
+  };
   caixa.append(imagem);
   imagem.src = src;
   return caixa;
 }
 
 function avatarSource(item) {
-  if (item.plataforma !== 'discord' || !item.icone) return item.icone || item.avatar || item.avatarUrl;
+  if (!item.icone) return item.avatar || item.avatarUrl;
+  if (/\.gif(?:[?#]|$)/i.test(item.icone)) return item.icone;
+  if (item.plataforma === 'fluxer') {
+    return item.icone.replace(/(\/icons\/\d+\/a_[\w-]+)\.(?:png|webp|jpe?g)(?=[?#]|$)/i, '$1.gif');
+  }
+  if (item.plataforma !== 'discord') return item.icone;
 
   const file = item.icone.split('?')[0].split('/').pop();
   const hash = file.split('.')[0];

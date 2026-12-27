@@ -6285,11 +6285,5 @@ body.logado:not(.inicio) .foot {
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
 .sinalAcesso[data-estado="true"] {
-  color: var(--green);
-}
-.sinalAcesso[data-estado="false"] {
-  color: #ba352a;
-}
-body.night .sinalAcesso[data-estado="false"] {
-  color: #ff928a;
+  color: #0330ef;
 }
