@@ -341,6 +341,18 @@ function passosDaTela(automatico) {
         'Confira o servidor e a pessoa antes de confirmar. A ação fica registrada.'
       );
       break;
+    case 'permissoes':
+      passo(
+        '.acessosGlobal',
+        'Permissões do Global',
+        'Confira os acessos do servidor e dos canais conectados. Cada permissão mostra qual recurso depende dela.'
+      );
+      passo(
+        '.dpane__h button',
+        'Verificar novamente',
+        'Depois de ajustar o cargo do Global ou as permissões do canal na plataforma, atualize a lista aqui.'
+      );
+      break;
     case 'home':
       passo(
         '.hero',

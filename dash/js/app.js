@@ -4,6 +4,7 @@ const pages = {
   logsPonte: (v) => adicionarControleLocal(v, true, true),
   gestao: abrirGestao,
   home: overview,
+  permissoes: paginaPermissoes,
   conexao: pageConnection,
   pontes: pageBridges,
   filtros: (v) => adicionarControleLocal(v, false),
@@ -23,6 +24,7 @@ const pages = {
   posts: pageUpdates
 };
 SERVER_SECTIONS.find((x) => x.id === 'logs').label = 'Registro de auditoria';
+SERVER_SECTIONS.splice(5, 0, { id: 'permissoes', label: 'Permissões', icon: 'key-2-fill' });
 SERVER_SECTIONS.push({ id: 'registros', label: 'Logs do chat', icon: 'registro-chat' });
 let groups;
 function menus(u) {
@@ -256,6 +258,7 @@ function iniciarTransicao() {
 async function renderRoute(movimento = '') {
   const terminar = iniciarTransicao();
   transicao?.cancel();
+  $('#permsGlobal')?.remove();
   const t = ++state.token;
   try {
     const servidor =
@@ -425,6 +428,7 @@ function atividade(s) {
 }
 
 async function overview(view, t) {
+  avisarPermissoes(state.server, t);
   const s = state.server,
     c = s.config,
     online = c.conectado && !c.pausado;

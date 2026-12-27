@@ -6222,3 +6222,60 @@ body.logado:not(.inicio) .foot {
     overflow-wrap: anywhere;
   }
 }
+
+.guiando #permsGlobal {
+  display: none;
+}
+#permsGlobal > button {
+  margin-top: 12px;
+  width: 100%;
+}
+#permsGlobal, .acessoGlobal {
+  overflow-wrap: anywhere;
+}
+.acessosGlobal, .listaAcessos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.acessosGlobal .sel {
+  width: 100%;
+  min-width: 0;
+}
+.acessoGlobal {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0;
+  line-height: 1.5;
+  font-size: 15px;
+}
+.acessoGlobal .muted {
+  font-size: 14px;
+}
+.acessoGlobal + .acessoGlobal {
+  border-top: 1px solid var(--line);
+}
+.acessoGlobal:last-child {
+  padding-bottom: 0;
+}
+.sinalAcesso {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--mute);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.sinalAcesso[data-estado="true"] {
+  color: var(--green);
+}
+.sinalAcesso[data-estado="false"] {
+  color: #ba352a;
+}
+body.night .sinalAcesso[data-estado="false"] {
+  color: #ff928a;
+}
